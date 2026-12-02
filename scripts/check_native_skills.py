@@ -124,7 +124,7 @@ def bash_help_arguments(text):
         require(not pending, "unterminated quoted bohr example")
 
 
-def check_documented_commands(repo, cli):
+def check_documented_commands(repo, cli, files):
     # A CLI that ignores tokens after --help would make this check vacuous.
     require("Usage:" in cli.text("image", "list", "--page", "1", "--help"), "published CLI did not resolve the positive help control")
     missing_value = next(bash_help_arguments("```bash\nbohr image list --type\n```\n"))
@@ -138,8 +138,6 @@ def check_documented_commands(repo, cli):
             raise AssertionError("published CLI help did not reject invalid command/flag tokens")
     examples = {}
     count = 0
-    files = sorted((repo / "en").rglob("*.md")) + sorted((repo / "zh").rglob("*.md"))
-    files += [repo / "README.md", repo / "README_EN.md", repo / "docs/cli.md"]
     for file in files:
         for arguments in bash_help_arguments(file.read_text()):
             examples.setdefault(arguments, str(file.relative_to(repo)))
@@ -356,7 +354,6 @@ def check_packages(repo, lock, cli):
     delete_help = cli.text("sandbox", "delete", "--help")
     require("--commit" in delete_help and "--discard" in delete_help, "published CLI lacks documented settlement flags")
     check_workflow_previews(repo, cli)
-    check_documented_commands(repo, cli)
     check_corrected_contracts(cli)
     print(f"Verified {len(lock['skills'])} native Skills, {total} source files per language, local links, localized examples, metadata, command help, and complete isolated installs.")
 
@@ -364,6 +361,7 @@ def check_packages(repo, lock, cli):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cli", required=True)
+    parser.add_argument("--docs-cli", required=True, help="published CLI for current installation documentation")
     parser.add_argument("--compat-cli")
     parser.add_argument("--compat-version")
     args = parser.parse_args()
@@ -373,13 +371,18 @@ def main():
     with tempfile.TemporaryDirectory(prefix="bohr-native-config-") as config:
         env = os.environ.copy()
         env.update({"HOME": config, "BOHR_CONFIG_DIR": config, "BOHR_ACCESS_KEY": ""})
-        check_packages(repo, lock, CLI(str(Path(args.cli).absolute()), env, repo))
+        source = CLI(str(Path(args.cli).absolute()), env, repo)
+        check_packages(repo, lock, source)
+        skill_files = sorted((repo / "en").rglob("*.md")) + sorted((repo / "zh").rglob("*.md"))
+        check_documented_commands(repo, source, skill_files)
         if args.compat_cli:
             compat = CLI(str(Path(args.compat_cli).absolute()), env, repo)
             require(compat.text("--version").strip() == "bohr version " + args.compat_version, "unexpected compatibility CLI version")
-            check_documented_commands(repo, compat)
+            check_documented_commands(repo, compat, skill_files)
             check_corrected_contracts(compat)
             check_workflow_previews(repo, compat)
+        docs_cli = CLI(str(Path(args.docs_cli).absolute()), env, repo)
+        check_documented_commands(repo, docs_cli, [repo / "README.md", repo / "README_EN.md", repo / "docs/cli.md"])
 
 
 if __name__ == "__main__":

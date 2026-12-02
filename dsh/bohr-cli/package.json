@@ -1,6 +1,6 @@
 {
   "name": "@dptech-corp/bohrium-dsh-bohr-cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Bohrium CLI inside DeepSeek Harness: the profile's own bohr launcher and the guides it carries.",
   "type": "module",
   "license": "MIT",

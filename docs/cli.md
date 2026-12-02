@@ -2,7 +2,7 @@
 
 > **CLI 版 Skill 安装提示：** 本仓库当前 Skills 通过 `bohr` 执行业务。此文的 `bohrium-skills-cli` 只负责同步 Skill 文件，不安装 `bohr`，也不代用户登录。先安装 `@dptech-corp/bohr-cli@latest` 并完成 CLI 登录。
 >
-> npm 包和 GitHub Release 二进制内嵌发布时的 Skill 快照，旧版本不会随 GitHub 更新。`0.2.0` 包含当前 CLI 版 Skills；使用 `0.1.1` 等旧版本时，请升级或按 [README](../README.md#2-安装-skill) 从 GitHub 安装。
+> npm 包和 GitHub Release 二进制内嵌发布时的 Skill 快照，旧版本不会随 GitHub 更新。`0.2.0` 起包含 CLI 版 Skills；使用 `0.1.1` 等旧版本时，请升级或按 [README](../README.md#2-安装-skill) 从 GitHub 安装。
 
 `bohrium-skills-cli` 管理本仓库内嵌的整套 Bohrium AI Skills，将 `zh/` 或 `en/` 下的完整包同步到本地 agent 目录，包括 `SKILL.md`、`references/` 和源包已有的 `agents/openai.yaml`。主文档直接提供任务流程；无需先通过 `bohr guide` 取回正文。
 
@@ -30,13 +30,13 @@ bohr paper --help
 
 `guide read` 的 JSON 正文在 `data.content`，`data.name`、`data.version` 和 `data.path` 标识来源；先检查 `ok=true`。业务调用按具体命令帮助和实时价目执行。
 
-`bohr guide` 读取本机内嵌指引；`bohr agents skills` 管理云端 Skill Hub；`bohr skill install` 安装本地完整 Skill 包。
+`bohr guide` 读取本机内嵌指引；`bohr agents skills` 管理云端 Skill Hub；`bohr skills local install` 安装本地完整 Skill 包。
 
 ---
 
 ## 整套安装器
 
-`bohr skill install` 是 Bohrium CLI 自带的命令，用于将一个本地 Skill 目录或 ZIP 安装到指定 Agent 目录。安装 `bohr` 不会自动安装本仓库的 17 个 Skill；内置的 `bohr guide` 则无需另装。日常安装入口见 [README](../README.md#2-安装-skill)。下方独立安装器保留给整套同步和已有安装的维护场景。
+`bohr skills local install` 是 Bohrium CLI 自带的命令，用于将一个本地 Skill 目录或 ZIP 安装到指定 Agent 目录。安装 `bohr` 不会自动安装本仓库的 17 个 Skill；内置的 `bohr guide` 则无需另装。日常安装入口见 [README](../README.md#2-安装-skill)。下方独立安装器保留给整套同步和已有安装的维护场景。
 
 ### 源码安装（当前仓库内容）
 
@@ -55,9 +55,9 @@ go run ./cmd/bohrium-skills-cli install --lang zh
 npm install -g bohrium-skills-cli
 ```
 
-`0.2.0` 安装完成后自动运行 `bohrium-skills-cli install --lang zh --json`，同步完整的 CLI 版 Skills。旧版 `0.1.1` 快照不包含这些内容，并按旧版行为同步到 `~/.agents/skills`、`~/.claude/skills` 和 `~/.codex/skills`。
+`0.2.0` 起安装完成后自动运行 `bohrium-skills-cli install --lang zh --json`，同步完整的 CLI 版 Skills。旧版 `0.1.1` 快照不包含这些内容，并按旧版行为同步到 `~/.agents/skills`、`~/.claude/skills` 和 `~/.codex/skills`。
 
-**0.2.0** 只写两个规范根：`~/.agents/skills`（Codex、DSH 共用）和 `~/.claude/skills`。规范目录完整安装后，旧 `.codex/skills` 中同名官方目录副本会先备份再退役，保留其他自定义 Skill。指向规范 `.agents` 的根别名保留；指向 Claude 或其他共享树的根别名明确报冲突，不沿链接删除共享内容。同名普通文件或指向普通文件的链接保留，不伪称已经备份迁移。
+**0.2.0 起**只写两个规范根：`~/.agents/skills`（Codex、DSH 共用）和 `~/.claude/skills`。规范目录完整安装后，旧 `.codex/skills` 中同名官方目录副本会先备份再退役，保留其他自定义 Skill。指向规范 `.agents` 的根别名保留；指向 Claude 或其他共享树的根别名明确报冲突，不沿链接删除共享内容。同名普通文件或指向普通文件的链接保留，不伪称已经备份迁移。
 
 新备份目录带唯一后缀，同一秒内连续同步也不覆盖原备份。
 
@@ -70,7 +70,7 @@ BOHRIUM_SKILLS_CLI_NO_POSTINSTALL_SYNC=1 npm install -g bohrium-skills-cli
 **覆盖 release 仓库地址**（测试本地打包产物时）：
 
 ```bash
-BOHRIUM_SKILLS_CLI_RELEASE_REPO=https://github.com/OWNER/REPO npm install -g ./bohrium-skills-cli-0.2.0.tgz
+BOHRIUM_SKILLS_CLI_RELEASE_REPO=https://github.com/OWNER/REPO npm install -g ./bohrium-skills-cli-0.2.1.tgz
 ```
 
 ### GitHub Release 二进制安装
@@ -80,7 +80,7 @@ BOHRIUM_SKILLS_CLI_RELEASE_REPO=https://github.com/OWNER/REPO npm install -g ./b
 ```bash
 # macOS Apple Silicon
 curl -L -o bohrium-skills-cli \
-  https://github.com/dptech-corp/bohrium-skills/releases/download/v0.2.0/bohrium-skills-cli_darwin_arm64
+  https://github.com/dptech-corp/bohrium-skills/releases/download/v0.2.1/bohrium-skills-cli_darwin_arm64
 
 chmod +x bohrium-skills-cli
 mkdir -p ~/.local/bin

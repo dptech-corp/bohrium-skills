@@ -2,6 +2,10 @@
 
 ## 未发布
 
+## 0.2.1 - 2026-12-02
+
+- 本地 Skill 安装说明统一改用 `bohr skills local install`，适配 Bohrium CLI `2.9.68` 移除旧 `bohr skill install` 入口；参数和输出不变。同步更新中英文 README、安装指南和 DSH 指南。
+
 - 新增只提供 CLI 的公开 Git 适配包 `dsh/bohr-cli`：依赖六个已发布的平台分包并锁同一精确版本，默认安装不需要构建批准；索引同时给出该包的固定 commit 条目。
 
 - 移除外部 DSH 插件与公开索引的 DSH 版本门槛，实测版本仅作为验证记录。

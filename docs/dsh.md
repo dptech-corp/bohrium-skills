@@ -4,7 +4,7 @@
 
 仓库另有只提供 CLI 的独立包 `dsh/bohr-cli`（`@dptech-corp/bohrium-dsh-bohr-cli`），把 `bohr` 固定在 profile 内，见[下文](#bohrium-cli-内置包dshbohr-cli)。
 
-这是独立的外部插件，包与索引均不设置 DSH 版本门槛。已实测 CLI 0.2.1-rc.5 和桌面版 0.2.2-rc.1；实测版本仅用于记录验证范围。原有 `bohr skill install --target dsh` 路径继续可用。
+这是独立的外部插件，包与索引均不设置 DSH 版本门槛。已实测 CLI 0.2.1-rc.5 和桌面版 0.2.2-rc.1；实测版本仅用于记录验证范围。也可用 `bohr skills local install <Skill目录> --target dsh --scope user` 安装单个 Skill。
 
 ## 安装和首次使用
 

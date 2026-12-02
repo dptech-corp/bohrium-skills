@@ -22,6 +22,14 @@ and `+upload` compatibility aliases.
   silently reinterpret a personal path as project-share storage.
 - Recursive copy/move/delete/download operates on every object under a prefix.
   Directory download without `--recursive` fails with `FILE_IS_DIRECTORY`.
+- A missing path answers `RESOURCE_NOT_FOUND` (exit 3) for list, stat,
+  download, delete, and the source of copy/move. A recursive copy/move whose
+  source is missing can still leave an empty directory at the destination: stat
+  the destination before retrying.
+- `file list` matches by prefix: `personal/a` also lists `personal/a.txt` and
+  `personal/ab/`. End a directory path with `/` to list only what is inside it.
+  A file path with a trailing `/` fails `VALIDATION_FAILED` with subtype
+  `not_a_directory`; use `file stat` for a file.
 
 ## Local effects
 

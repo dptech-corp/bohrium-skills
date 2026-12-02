@@ -1,6 +1,6 @@
 ---
 name: bohrium-knowledge-base
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr kb 创建、查询、搜索或删除知识库，上传文献、列出和读取文档或删除文档；用于知识库、父节点和文档 ID 的正确交接。"
 ---
 

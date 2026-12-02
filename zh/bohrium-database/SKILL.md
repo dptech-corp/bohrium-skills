@@ -1,6 +1,6 @@
 ---
 name: bohrium-database
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr database 查询聚合物或结构数据库，以及使用 db_ak/table_ak 发现私有表、读取 schema 和查询数据；用于科学记录检索和结构文件下载。"
 ---
 

@@ -27,7 +27,7 @@ existing PTY keeps its original user when re-attached with `--pid`.
   window: model training, long downloads, setup, dataset preprocessing, long
   test suites. Detaching closes the client stream without explicitly killing
   the remote process; it guarantees neither continued execution nor termination.
-  Omit `--timeout`; during the deprecation period only `--timeout 0` is accepted.
+  Exec has no `--timeout` flag (removed); the process runs without an exec deadline.
   `process connect <id> <pid>` can observe output after it attaches, but it is not a historical log.
 - **Terminal (PTY)** — interactive workloads that genuinely need a TTY: REPLs,
   TUIs (`htop`, `vim`), or sending Ctrl-C to a stuck process. Not a substitute
@@ -92,9 +92,9 @@ keep have to be pulled out before teardown.
 - **`--background` then immediate `delete` with no `files read` in between.**
   The remote command may have succeeded — you still lost its output. Always
   retrieve first.
-- **Using exec timeout as a remote kill timer.** Exec sets no execution deadline;
-  nonzero deprecated `--timeout` is rejected. Inspect the recorded PID and stop
-  it explicitly when needed (see [`exec.md`](./exec.md)).
+- **Using exec timeout as a remote kill timer.** Exec sets no execution deadline
+  and has no `--timeout` flag. Inspect the recorded PID and stop it explicitly
+  when needed (see [`exec.md`](./exec.md)).
 - **Treating `process connect` as a replay log.** It promises only output
   received on the new stream, not bytes emitted or buffered before attachment.
 - **Treating `process kill` acceptance as termination.** The RPC acceptance is
@@ -129,5 +129,11 @@ A download/hash/receipt failure blocks DELETE. A completed but unverified item,
 including any explicit directory export, also blocks deletion by default with
 `EXPORT_VERIFY_REQUIRED`. `--export-allow-unverified` accepts those completed
 unverified exports only; it never bypasses transfer errors or hash mismatch.
+An `--export` path that does not exist fails with `VALIDATION_FAILED` and
+subtype `export_path_not_found`; a directory holding a symlink or special file
+fails with `VALIDATION_FAILED` and subtype `export_unsupported_entry`, naming the
+entry in `data.entry_path` (export the regular files you need one by one). Both
+send no DELETE, and the hint is a read-only look inside the sandbox. Neither is
+`RESOURCE_NOT_FOUND`, which on delete only means the sandbox itself is gone.
 Without `--export`, the original delete flow remains. Dry-run validates and
 shows mappings without creating local exports or contacting the service.

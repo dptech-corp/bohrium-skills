@@ -86,6 +86,7 @@ output (`-o json`) carries `data.exit_code`, `data.stdout`, `data.stderr`, and
 fields and the same process exit code. A broken execution channel instead
 returns `sandbox_exec_outcome_uncertain`, `retryable:false`, and known IDs/PID.
 Script executions retain the published `sandbox_exec_outcome_unknown` receipt, partial output and script path. Explicit argument/authentication rejections retain their failure category and do not retain an unused uploaded script.
+The remote side runs a login shell (`bash -l -c`), so anything its profile scripts (for example `/etc/profile.d/*`) print comes first in `data.stdout` / `data.stderr`, or on the terminal in human mode. When you parse the output, write the result to a file and read it with `bohr sandbox files read`, or print a unique marker before it.
 Foreground reports the sandbox ID and confirmed PID on stderr before waiting. On interrupted ordinary exec, the failure receipt retains bounded known stdout/stderr and indicates truncation; non-UTF-8 bytes are replaced, not used to discard later valid output. Inspect the process and any task receipts before another execution; an absent PID does not prove the command never ran.
 
 ## Background jobs (`--background`)
@@ -94,7 +95,7 @@ Foreground reports the sandbox ID and confirmed PID on stderr before waiting. On
 without explicitly killing the remote process. Exec has no execution deadline;
 sandbox lifetime and network disconnections remain independent. Foreground
 announces the sandbox ID and confirmed PID on stderr before waiting. The old
-`--timeout` flag is deprecated; during transition only `0` is accepted.
+`--timeout` flag has been removed; passing it is an unknown-flag error.
 Re-check state with `bohr sandbox ps <sandbox_id>` or by reading output files;
 use the recorded PID to stop a process explicitly (see below).
 
@@ -199,7 +200,7 @@ for retrieving outputs before destroying the sandbox.
 
 With the npm launcher on Node 24, Node also scans `--env-file` and loads the file locally before the Go CLI starts, including for `--help`. Node's dotenv rules are separate from the Go parsing rules below. Use the native `bohr` binary when the file must affect only the requested remote process rather than the local launcher environment.
 
-Use `--env-file path` for explicit local UTF-8 `KEY=VALUE` files (repeatable,
+Use `--env-from-file path` for explicit local UTF-8 `KEY=VALUE` files (repeatable,
 maximum 1 MiB per regular file; final-component symlinks and Windows reparse
 points are rejected). Blank lines and lines beginning with # after
 leading whitespace are ignored; CRLF works. Keys use letters, digits and
@@ -209,10 +210,14 @@ interpolation and dotenv unquoting are not supported.
 
 Files apply in order, then repeated `--env` overrides them (last value wins).
 Only these explicit settings are sent; the host environment is not inherited.
+The older name `--env-file` still works, but prefer `--env-from-file`: a bohr
+installed through npm is started by node, which treats `--env-file` as its own
+option and, when the path does not exist, exits with
+`node: <path>: not found` (exit code 9, no JSON envelope) before bohr runs.
 
 ```bash
-bohr sandbox exec --env-file ./process.env --env MODE=check --dry-run <sandbox_id> true
-bohr sandbox exec --env-file ./process.env -o json <sandbox_id> true
+bohr sandbox exec --env-from-file ./process.env --env MODE=check --dry-run <sandbox_id> true
+bohr sandbox exec --env-from-file ./process.env -o json <sandbox_id> true
 ```
 
 Dry-run and JSON foreground/background receipts include `environment.keys`,
@@ -220,4 +225,3 @@ Dry-run and JSON foreground/background receipts include `environment.keys`,
 summary to stderr. Summaries omit values and describe the client request;
 verify actual process settings using assertions inside the sandbox. Commands
 that print their own environment can still reveal values in their stdout.
-For a local allowlisted support bundle, see `bohr support capture --help`.

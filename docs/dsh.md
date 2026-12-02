@@ -34,7 +34,7 @@ dsh plugin --profile web add "git+https://github.com/dptech-corp/bohrium-skills.
 
 ## Bohrium CLI 内置包（`dsh/bohr-cli`）
 
-上面的插件假定 `bohr` 由用户自己安装。需要把 CLI 固定在 profile 内时用这个独立包：它依赖六个已发布、无生命周期脚本的平台分包（六个锁同一精确版本，当前 `2.9.55`），按宿主 os/arch 只装一个，因此普通安装不会被 pnpm 的构建脚本策略拦住，也不会被同一 npm 前缀里旧的全局 `bohr` 遮蔽。
+上面的插件假定 `bohr` 由用户自己安装。需要把 CLI 固定在 profile 内时用这个独立包：它依赖六个已发布、无生命周期脚本的平台分包（六个锁同一精确版本，当前 `2.9.68`），按宿主 os/arch 只装一个，因此普通安装不会被 pnpm 的构建脚本策略拦住，也不会被同一 npm 前缀里旧的全局 `bohr` 遮蔽。
 
 ```bash
 commit="$(git rev-parse HEAD)"
@@ -108,7 +108,7 @@ dsh plugin --profile web add "git+https://github.com/dptech-corp/bohrium-skills.
 
 Replace `web` with the intended profile. Check Plugins for activation errors, restart when requested, and open a new session. Run `bohrium-setup` first to install and sign in to `bohr` separately. The plugin does not authorize spending or changes.
 
-The independent package `dsh/bohr-cli` (`@dptech-corp/bohrium-dsh-bohr-cli`) provides the CLI itself; the bundle above assumes the user installs `bohr` separately. It depends on the six published platform packages, which ship no lifecycle scripts (one exact version across all six, currently `2.9.55`), so a normal install pulls exactly one binary for the current host and no script the build policy has to approve, and a legacy global `bohr` in the same npm prefix cannot mask it.
+The independent package `dsh/bohr-cli` (`@dptech-corp/bohrium-dsh-bohr-cli`) provides the CLI itself; the bundle above assumes the user installs `bohr` separately. It depends on the six published platform packages, which ship no lifecycle scripts (one exact version across all six, currently `2.9.68`), so a normal install pulls exactly one binary for the current host and no script the build policy has to approve, and a legacy global `bohr` in the same npm prefix cannot mask it.
 
 ```bash
 commit="$(git rev-parse HEAD)"

@@ -2,13 +2,20 @@
 
 ## Academic papers
 
+Use a complete natural-language question for `<question>`, then choose keywords
+from it. Each required `--word` supplies one keyword or phrase in the request
+`words` array; repeat it to preserve separate terms and their order. The complete
+question is sent independently as `question`. Empty or whitespace-only inputs
+are rejected before a request is sent.
+
 ```text
-bohr paper search <query> [flags]
+bohr paper search <question> --word <keyword> [--word <keyword> ...] [flags]
 ```
 
 | Flag | Default | Meaning |
 |---|---:|---|
-| `--page` | `1` | Accepted but not forwarded in 2.9.19; keep 1 (not pagination) |
+| `--word` | required | Keyword or phrase from the question; repeat for multiple terms |
+| `--page` | `1` | Accepted but not forwarded in 2.9.68; keep 1 (not pagination) |
 | `--size` | `10` | Page size |
 | `--year-from` | unset | Inclusive start year |
 | `--year-to` | unset | Inclusive end year |
@@ -26,7 +33,7 @@ bohr paper patent <query> [flags]
 
 | Flag | Default | Meaning |
 |---|---:|---|
-| `--page` | `1` | Accepted but not forwarded in 2.9.19; keep 1 (not pagination) |
+| `--page` | `1` | Accepted but not forwarded in 2.9.68; keep 1 (not pagination) |
 | `--size` | `10` | Page size |
 | `--type` | `0` | `0` normal, `1` enhanced, `2` professional |
 
@@ -53,7 +60,7 @@ venue, DOI/patent fields, and source before classifying an item. Runtime billing
 may omit the actual charged amount even when a channel is present.
 
 The current CLI has no author, language, custom sort, citation-export, or bulk
-review flag. Express unsupported intent in the query or post-process returned
+review flag. Express unsupported intent in the question or post-process returned
 records without inventing request options.
 
 ```bash
@@ -69,7 +76,7 @@ Follow [Choose the payment source](../SKILL.md#choose-the-payment-source) for
 funding authorization and insufficient-funds recovery. After balance is authorized:
 
 ```bash
-bohr paper search "graphene" --payment-source balance --yes -o json
+bohr paper search "How does graphene conduct electricity?" --word "graphene" --payment-source balance --yes -o json
 ```
 
 The same option is available on `bohr api`. Free commands remain free; selecting

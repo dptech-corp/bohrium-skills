@@ -1,6 +1,6 @@
 ---
 name: bohrium-lkm
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr lkm 检索科学论断、问题、推理链、证据和论文图谱，或从本地 PDF 异步抽取知识。用于论文标识、全局变量、论断溯源和抽取任务生命周期；版面解析使用 bohr pdf parse。"
 ---
 
@@ -44,10 +44,8 @@ Extract 与每月查询额度分开计费：成功解析每篇 **1.00 CNY**，�
 ## 检索并追踪已有语料
 
 需要查找可用的论文标签时，运行 `bohr lkm tags -o json`。该命令免费，`data.tags` 中每项包含可原样传给 `--tag` 的标签值 `tag` 和英文说明 `description`。
-如果当前 CLI 缺少该命令，请升级后再查询目录。
 
 用户指定论文标签时，在 `search` 或 `reasoning` 中为每个值分别传入 `--tag`，保留原值，匹配任意一个即可。论文元数据的 `tags` 字段是该论文的标签列表。
-如本机命令尚未提供 `--tag`，请先提示更新 CLI。
 
 不知道标识符时从自然语言开始：
 

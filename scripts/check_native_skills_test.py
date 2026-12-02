@@ -6,6 +6,14 @@ import check_native_skills as check
 
 
 class NativeDistributionChecks(unittest.TestCase):
+    def test_resource_recipe_preserves_document_flags_for_real_cli_validation(self):
+        text = '```bash\nbohr node resources -o json\nbohr node create --image_path <image> --disk_size 40 --yes\n```\n'
+        self.assertEqual(check.recipe_arguments(text, ("node", "create")), ["node", "create", "--image_path", "1", "--disk_size", "40", "--yes"])
+
+    def test_missing_resource_recipe_is_rejected(self):
+        with self.assertRaisesRegex(AssertionError, "missing documented recipe"):
+            check.recipe_arguments('```bash\nbohr node list\n```\n', ("node", "create"))
+
     def test_example_validation_forces_help_and_excludes_remote_argv(self):
         text = '```bash\nbohr sandbox exec <sandbox_id> -o json -- python run.py --not-a-cli-flag\n```\n'
         self.assertEqual(list(check.bash_help_arguments(text)), [("sandbox", "exec", "1", "-o", "json", "--help", "--help")])

@@ -1,6 +1,6 @@
 ---
 name: bohrium-sciencepedia
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr wiki 检索和解释科学词条、关键词、学科课程与知识图谱。用于 SciencePedia、科学概念解释、课程知识树和百科图谱；论文与个人知识库分别使用 bohr paper 和 bohr kb。"
 ---
 

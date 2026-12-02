@@ -1,6 +1,6 @@
 ---
 name: bohrium-sandbox
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Operate Bohrium cloud sandboxes with the `bohr sandbox` CLI: sandbox
   lifecycle, quota self-query, command execution, interactive PTY sessions,
@@ -86,7 +86,7 @@ cannot substitute for that JWT.
 - Treat `/share` and `/personal` as potentially network-backed. Do not repeatedly run recursive `find`, `du`, `grep -R`, or content searches over them. For repeated filename lookup, build one private, path-only local index for the narrowest useful subtree, refresh it on writes/mount changes or after 10 minutes, and verify live paths before mutations. See [`references/sandbox/remote-storage-index.md`](references/sandbox/remote-storage-index.md).
 - To inspect per-sandbox spend, `bohr sandbox list --query all` shows `COST` with a unit per row. Read `paymentType`: `1` is photons, `0` or missing is CNY. Photon rows prefer `photonCost`, falling back to `cost`; cash rows use `cost`. Missing `cost` means unavailable unless a photon row has `photonCost`; never invent zero. An explicit zero is known at query time. JSON preserves both fields and their absence. These are job costs, not `notice.billing.balance`; settlement can lag lifecycle changes.
 - Commands and new PTYs default to `root`. Use `--user` only when explicitly requested; an existing PTY keeps its original user.
-- Positional `exec` arguments preserve argv boundaries. Pass shell pipelines, expansion and redirection through `-c/--command`; use `--` before remote argv to stop local flag parsing. See exec.md for outcome-unknown recovery and retained scripts.
+- Positional `exec` arguments preserve argv boundaries. Pass shell pipelines, expansion and redirection through `-c/--command`. Write bohr flags before the sandbox ID and put `--` before the remote command: flags after the command (`-y`, `--user`, `-h`) are read by bohr, never reach it, and warn `EXEC_FLAG_AFTER_COMMAND`. See exec.md for outcome-unknown recovery and retained scripts.
 - Before every non-Dockerfile snapshot through canonical `bohr image commit`, run `bohr sandbox storage inspect <sandbox_id> -o json` immediately before submit. If the command group is disabled, use sandbox-local `df -Pk` on the actual write paths as described in the storage guide; this measures capacity but does not enable resize. Commit apply can consume rootfs in a short burst, so never start commit and wait for an 80% threshold to trigger expansion. Estimate total capacity from live `used_bytes` plus a defensible uncompressed commit delta; unknown delta is not zero. If growth is needed, require `capabilities.dynamic_adjustment.available=true` before resize; false or unknown needs another storage plan, not automatic retries. Proceed only after resize `"status": "ready"`; inspect `complete` only describes evidence, and a PATCH alone is not Ready. Resize is grow-only and cannot shrink a rootfs. This is an Agent workflow, not automatic CLI preflight, and does not apply to `bohr image build --dockerfile`. Read the formula and stop conditions in [`references/images.md`](references/images.md) and Ready evidence in [`references/sandbox/storage.md`](references/sandbox/storage.md).
 
 ## Prerequisites
@@ -104,6 +104,10 @@ submission-stage semantics.
 The verdict is `data.ready`, not the exit code: `sandbox doctor` exits 0
 whenever the diagnosis itself ran, ready or not. Check `data.ready` (and
 `data.checks[]` for which item failed) before creating anything.
+A failed check carries `code` and `retryable` with the same meaning as a
+failed command's `error.code` and `error.retryable`: stop on
+`retryable=false` (rejected credentials, no permission), and only
+wait and probe again on `retryable=true` (network or upstream fault).
 
 ## Billable commands need `--yes` when you are not a human at a terminal
 
@@ -130,6 +134,14 @@ transient failure; re-running the identical command gets the identical refusal.
 - Before creating, preview the cost with `bohr sandbox create <template> --estimate-cost -o json`: it reads the template's SKU rate into the dry-run note (read-only, two extra lookups). The note includes the per-hour rate and an approximate total for the effective lifetime (12 hours by default); `--timeout 0` and `--never-timeout` have no bounded total. Failed price lookups explain why an estimate is unavailable. With `--payment-source photon` it is still the cash rate, not your photon charge.
 
 ## Default sandbox templates
+
+For template discovery, a missing/unready template, creation, or quota cleanup,
+read [`references/sandbox/templates.md`](references/sandbox/templates.md).
+Use `template list` for accessible templates, `template get <name>` for exact
+configuration/ownership, `template status <name>` for publication readiness,
+and `template usage` for your templates' visible sandbox references.
+The guide distinguishes an empty owned list from no accessible templates and
+gives the commands for creating a private template and waiting for READY.
 
 `bohr sandbox create` with no template argument and no `--image`/`--gpu`
 creates a sandbox from the `sdbxagent` template, which ships the image-level
@@ -233,6 +245,9 @@ readiness timeout, and an image `READY` state does not prove dataset readiness.
 | `machine list` (`machine ls`) | List available sandbox machine SKUs |
 | `template create` | Create a new sandbox template (`--visibility 1`=public / `2`=private, default private); legacy Wenyon descriptor flags do not configure instance mounts |
 | `template list` (`template ls`) | List available templates |
+| `template get <name>` | Inspect one template's configuration and ownership |
+| `template status <name>` | Inspect publication readiness; `--watch` waits for its pinned revision |
+| `template usage [name]` | Inspect your templates and visible sandbox references; zero is not a safe-delete verdict |
 | `template update` | Update a template's image |
 | `template delete` (`template rm`) | Delete a template |
 | `template share` | Share a private template with one user or project principal |
@@ -298,7 +313,7 @@ Deep usage docs under `references/`. Load only what's relevant.
 - [`references/sandbox/files.md`](references/sandbox/files.md) — upload / download files and directories
 - [`references/sandbox/remote-storage-index.md`](references/sandbox/remote-storage-index.md) — avoid repeated remote scans with a private, expiring path index
 - [`references/sandbox/storage.md`](references/sandbox/storage.md) — rootfs evidence, runtime resize, and the pre-image-commit agent rule
-- [`references/sandbox/templates.md`](references/sandbox/templates.md) — list, create, update, and delete sandbox templates, including Wenyon dataset descriptors
+- [`references/sandbox/templates.md`](references/sandbox/templates.md) — no-template choices, list/get/status/usage, creation, quota cleanup and template configuration
 - [`references/sandbox/network.md`](references/sandbox/network.md) — on-demand `proxy.example.com` HTTP proxy toggle
 
 **Container images (sandbox snapshots & builds):**

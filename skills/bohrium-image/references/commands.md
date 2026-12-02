@@ -7,7 +7,7 @@
 | `bohr image packages [imageId]` | catalog ID or mutually exclusive `--image <full-reference>` | Free software-facts read |
 | `bohr image get <id>` | image ID | Free read |
 | `bohr image status <image_id>` | build/commit task ID; reads once, never resubmits | Free read |
-| `bohr image pull <image_address>` | `--image_address/-i`, `--timeout` | Free local Docker write |
+| `bohr image pull <image_address>` | `--image-address/-i`, `--timeout` | Free local Docker write |
 | `bohr image push <local_image> <image_name>` | `--project-id` or `BOHR_PROJECT_ID`; `--desc`, `--timeout` | Image write; local Docker required |
 | `bohr image delete <imageId>...` | positional IDs or `--image-id` | Destructive |
 | `bohr image build` | Dockerfile/name/project flags; `--mode remote|local` | Remote: balance-only; local: prepare record and Docker build |
@@ -33,7 +33,12 @@ then builds with the service-assigned full reference. The result includes `id`,
 separately to upload. Keep Docker context/daemon, Bohrium profile and identity,
 project and short name identical for build and push; push prepares again and
 reuses the pending record. Use unique names and avoid concurrent same-name
-operations. Known build failure or cancellation attempts abort. If prepare
+operations. Docker is checked before prepare: no docker on PATH or an
+unreachable daemon is `PRECONDITION_FAILED` (subtype `docker_not_found` or
+`docker_daemon_unreachable`) and reserves nothing. A failing `docker build` is
+`IMAGE_BUILD_FAILED` (exit 1, not retryable as is) with Docker's last output
+lines in `error.message`; fix the Dockerfile or context before building again.
+Known build failure or cancellation attempts abort. If prepare
 does not return a reliable result, inspect the state first: even an error can
 leave a record, so do not assume it is absent or was cleaned up. After local
 success, run `pushCommand`; do not poll `image status` or `build-log` with the
@@ -109,9 +114,34 @@ exit with 3/4. A local wait timeout does not authorize a duplicate submission.
 | `4` | canceled | terminal, exit `4` |
 | `6` | build-timeout leaked by legacy backend | inspect diagnostics; not a launchable success |
 
+`ok=false` with `RESOURCE_NOT_FOUND` also exits `3` but means there is no task
+you can read: the image was deleted or never existed, or you may not read it.
+`image status` answers anyone who may read the image, as `image get` does.
+
 Use `errorDetail` / `errorMsg`, digest, and image URL from the final record.
-`build-log --follow` streams until the build finishes but is not itself a
-replacement for the final status record.
+For a pinned reference use its `imageRef` (`<imageUrl>@<digest>`). Once the
+image is available, `image get` and `image list` carry the same `digest` when
+its build recorded one, and `imageRef` (trimmed url `@` digest) when the record
+also has a url; older available images may have neither. Their `url` carries a
+mutable tag. Before `status=2` neither the task record nor the catalog has a
+`digest` key. Without `imageRef` there is no pinned reference in the catalog;
+do not substitute the tag.
+`build-log --follow` streams until the build finishes, then reads the status
+once and exits like `image status`: `0` success, `3` failed, `4` canceled, with
+the reason on stderr and the log on stdout. Exit `1` means the log ended while
+the status was not final yet: the client stopped waiting and the result is
+unknown, so read `image status`. If the status read is `RESOURCE_NOT_FOUND`
+(a service before 2026-11-05 answering someone else's build), `--follow`
+then reads `image get` once: catalog `2` (available) exits `0`,
+`3` (failed) exits `3`, and stderr points at `image get`. The catalog shows a
+canceled build as building (`1`), so building and deleting are no result. A
+status read that fails exits with its own error code (`RESOURCE_NOT_FOUND` is
+also `3`). It is still not a replacement
+for the final status record (digest, image URL). It has no total time limit
+and stays silent while a build step prints nothing, so bound it with your own
+timeout or poll `image status`. While the build is queued or starting and has
+no log yet, it notes this on stderr and keeps waiting, checking the status
+every 30 seconds; it fails only if that status cannot be read.
 
 ## Billing and confirmation
 
@@ -127,6 +157,13 @@ authorization even though deletion is free.
 Pull requires local Docker and accepts only Bohrium image addresses. It performs
 local registry login and pull; progress belongs on stderr while structured
 stdout stays machine-readable.
+If docker cannot store or read registry credentials on this machine (the
+helper named by `credsStore`/`credHelpers` in the Docker config is missing or
+cannot work, such as a keychain the session may not open, or docker cannot
+write the config file), pull and push report `PRECONDITION_FAILED` with subtype
+`docker_credential_store_failed` (exit 1). The registry is not at fault and
+retrying as is fails the same way: fix the credential store (`hint.url`), then
+run the command again.
 
 Push invokes the Docker CLI on `PATH` and requires an image already present in
 the Docker daemon. Prepare it with `docker build`, `docker load`, or `docker pull`;
@@ -136,13 +173,32 @@ is prepare → `docker tag` → `docker login` → `docker push` → complete. O
 prepare's canonical `imageUrl` is rewritten
 onto the AccessKey-enabled registry face; never build a project/user path in
 the CLI. Login uses `LoginViaBohriumAksk` with the AccessKey on stdin only.
+Push and pull run their docker steps in a private, temporary Docker
+configuration that keeps the caller's Docker context and is deleted when the
+command ends, including on failure, timeout and Ctrl-C (`OPERATION_CANCELLED`).
+The AccessKey is not left in the caller's Docker configuration or keychain, and
+Docker is not left logged in to the Bohrium registry: a later plain `docker
+pull` of a private Bohrium image needs its own `docker login`. A
+`DOCKER_REGISTRY_LOGIN_LEFTOVER` warning means the caller's Docker
+configuration still holds such a login, most likely from an earlier bohr; tell
+the user, and suggest the `docker logout` command it gives rather than running
+it yourself.
 
 A Docker-step failure triggers best-effort abort while preserving the original
-error. After complete starts, a failure does not abort: Docker push already
-succeeded and completion is unconfirmed. Dry-run performs no HTTP or Docker
+error. An upload the registry path refuses as too large is `UPSTREAM_ERROR`
+with `http` 413 and subtype `request_entity_too_large`: the limit is per
+request and a layer goes up in one, so pushing the same image again fails the
+same way. Inspect layer sizes with the `docker history` hint and make the
+largest layers smaller, or ask the platform about the limit. After complete starts, a failure does not abort: Docker push already
+succeeded and completion is unconfirmed. The error names the image ID and its
+`hint.command` is `bohr image status <id> -o json`; read it once. `data.status=2`
+means the image is ready. If it is still pending, re-run the same push with the
+same profile, project and short name: it reuses that record and completes. Check
+first, because prepare refuses to overwrite a completed tag. Dry-run performs no HTTP or Docker
 operations and shows the full lifecycle with prepare placeholders. Successful
-JSON data is the complete response, including ID, final image URL, status,
-digest, and size in bytes. Progress belongs on stderr.
+JSON data is the complete response, including ID, final image URL, digest, and
+size in bytes; `status` uses the catalog enum like `image get`, so success is
+`2` with `statusText: available`. Progress belongs on stderr.
 
 ```bash
 bohr guide read bohr-image

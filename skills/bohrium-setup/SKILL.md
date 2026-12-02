@@ -28,7 +28,7 @@ command -v bohr
 bohr --version
 ```
 
-- If `bohr` is found, skip to step 3 unless the user asked to reinstall or upgrade.
+- These Skills are verified with `bohr 2.9.68`. If the installed version is older, upgrade through step 2 before using them; otherwise continue to step 3 unless the user requested reinstalling.
 - If it is missing, install (step 2).
 - Never invent a version string; only trust command output.
 

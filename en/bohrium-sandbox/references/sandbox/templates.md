@@ -1,16 +1,40 @@
 # Sandbox templates
 
-List, create, update, and delete sandbox templates.
+## Choose the next command
 
-List templates you've already created, or create a new one.
+| Need | Command and completion criterion |
+| --- | --- |
+| See templates I can use | `bohr sandbox template list -o json`; read `data.items` and pagination. This includes others' public/shared templates. |
+| See my own templates and current usage | `bohr sandbox template usage -o json`; check coverage, visible counts and exit status together. |
+| Inspect a named template | `bohr sandbox template get <name> -o json`; check `user_id`, `is_owner`, image and SKU. |
+| Template exists but cannot start yet | `bohr sandbox template status <name> --watch`; require the desired revision's publication to reach READY. |
+| No owned template, just need a sandbox | `bohr sandbox create --yes` uses the default `sdbxagent`; or select an accessible template from list. Creation is billed. |
+| Need a specific image without maintaining a template | `bohr sandbox create --image <immutable-image> --cpu 2c4g --yes` uses the platform image-override template. |
+| Need a reusable private template | Discover image/SKU, create with `--wait`, then start a sandbox from its returned name (below). |
+| Template quota reached | `bohr sandbox quota -o json`; inspect owned usage and review exact resources before deletion. |
+| Deploying a Hosted Agent from source | `bohr agents dev hosted deploy` manages its runtime template; read `bohr guide read bohr-hosted references/hosted-json.md`. |
+
+Use the user's selected environment/profile throughout. `--yes` in creation
+examples assumes authorization. A 401/403, transport failure or incomplete
+listing leaves the inventory unresolved; address that failure before choosing
+resources. If project-shared access is needed, pass
+the same `--project-id` to template list and sandbox create.
+
+## Discover and inspect
+
+List accessible templates, including other owners' public/shared ones, or create a new one.
 
 ```bash
-bohr sandbox template ls              # table of your templates
+bohr sandbox template ls              # table of accessible templates
 bohr sandbox template ls -o json      # machine-readable JSON
 bohr sandbox template ls --project-id 29496 # include templates granted to this project
 bohr sandbox template ls --page 2 --page-size 20 -o json
 bohr sandbox template ls --quiet      # names only (pipe into `bohr sandbox create`)
 ```
+
+Each invocation reads one page, starting with page 1 and up to 100 templates.
+Read the rows from `data.items`. If `data.pagination.has_more` is true, increment
+`--page` with the same `--page-size` and project context.
 
 Show a single template by exact name:
 
@@ -22,21 +46,56 @@ bohr sandbox template get <name> -o json  # bounded network summary plus other t
 `get` uses the backend's exact lookup endpoint (`/templates/lookup?name=`) and
 returns `NOT_FOUND` (non-zero exit) when no template has that exact name.
 
+## Inspect owned template usage
 
-`-o json` always gives the same shape, paginated or not: `data.items` holds the
-rows and `data.pagination` holds `page`, `page_size`, `total` and `has_more`.
-Passing `--page` or `--page-size` switches to the paginated backend endpoint but
-does not change the shape. When paginating, the default page size is 100.
-
-Creating a template requires an image reference and a SKU name:
+Inspect your own templates and the caller-visible sandbox references:
 
 ```bash
-bohr image ls                     # find an image path (paste into --image)
-bohr sandbox machine list         # find a SKU name
+bohr sandbox template usage
+bohr sandbox template usage <name> -o json
+```
+
+The report scans template pages and verifies ownership. It joins only your
+active/non-reclaimed sandboxes. `observed_in_use` confirms a visible reference.
+`unknown` requires further investigation, including when the visible count is
+zero. `hostedAgentHint` comes from the editable description and remains
+`verified=false`; use its Hosted/Version inspection commands to investigate.
+The report's read-only scope covers owned templates and caller-visible
+sandboxes. Investigate Agent Versions, recoverable sessions and other callers
+separately when deciding whether to delete a template.
+
+Check `coverage` and `incomplete`: a failed requested source preserves available
+rows, uses null for unknown sandbox counts and exits nonzero. A successful
+scoped report still declares unavailable global coverage in `limitations`.
+Row formats (CSV/table/NDJSON) and `--jq` also print the scope to stderr so
+projecting data rows does not hide that boundary; stdout stays parseable.
+Pagination is bounded to 100 pages of 100 requested rows. `--dry-run` only
+describes the GET sequence.
+## Create a private template and start a sandbox
+
+Creating a template requires an image reference and a SKU name. Obtain them
+from the current environment; Hosted build examples use immutable digest refs.
+
+```bash
+bohr sandbox quota -o json
+bohr image list -o json
+bohr image get <image-id> -o json
+bohr sandbox machine list -o json
 bohr sandbox template create <name> \
     --image <image-path> \
-    --sku-name <sku>
+    --sku-name <sku> \
+    --visibility 2 --wait --wait-timeout 15m --yes
+bohr sandbox create <name> --project-id <project-id> --timeout 1800 --yes
 ```
+
+Save the returned template ID/name and publication revision. Continue only
+when the desired publication is READY; a successful POST alone is acceptance.
+If waiting times out, use `bohr sandbox template status <name> --watch` and
+reconcile the existing revision. Save the sandbox
+ID and check its create receipt names the selected template. The template wait
+timeout is a duration (`15m`); the sandbox lifetime is seconds (`1800`).
+For source upload, rootfs commit and later Hosted registration, read
+`bohr guide read bohr-hosted references/build.md`.
 
 Additional `template create` flags:
 
@@ -133,8 +192,8 @@ The current contract is deliberately strict:
   should use an immutable tag or digest, and `--sku-name` must be supported by
   this Provider.
 - A Wenyon template is forced private (`visibility=2`) and uses `replicas=0`.
-  Public visibility or non-zero replicas are rejected rather than silently
-  rewritten. It cannot be published, shared through `template share`, or used
+  Validation rejects either public visibility or non-zero replicas.
+  It cannot be published, shared through `template share`, or used
   to keep prewarmed Sandbox instances.
 - Template creation never reads `WENYON_USER_JWT` and must not receive
   `--wenyon-user-token-env`; the Wenyon/Vouch user JWT is needed only when a
@@ -183,7 +242,7 @@ Reading the result:
   revision): `READY` / `FAILED` are terminal; `PREPARING` / `ACTIVATING` /
   `RETRY_WAIT` / `UNKNOWN` keep going. `ready` also carries
   `phase`/`reason`/`message`/`retryable`/`action` and per-target detail —
-  preserve them instead of re-classifying.
+  preserve those classifications.
 - `available` and `preparation_status` describe the **currently active**
   revision. An old revision staying Ready while the new one fails means
   `available=true` **and** `publication.state=FAILED`: older sandboxes keep
@@ -264,7 +323,7 @@ retains its existing billing and project-share-storage context. The service
 re-checks the caller's current project membership. Removing a member therefore
 removes their access without rewriting the template grant.
 Only the template owner/authorized manager can list or change grants; backend
-404/403/5xx responses remain failures rather than being treated as success.
+Treat HTTP 404/403/5xx responses as failures.
 
 > **`:latest` image tags are rejected.** `template create` and
 > `template update --image` refuse any image whose tag ends in `latest` (e.g.
@@ -391,7 +450,7 @@ removals need no version flag. An exported file includes the complete `replace`
 `entries_preview` (at most 20), `truncated`, and the existing generation field.
 `update` returns `template/added/removed/total/generation/changed/restricted/state/max_entries`.
 The backend owns the configurable capacity; the CLI only validates formats.
-Dry-run is a bounded preview and does not claim server quota validation.
+Dry-run previews the bounded request; server quota admission occurs on submission.
 
 Allowed entry forms: exact hostname (`api.example.com`, lowercase/trailing dot
 normalized), IPv4 address (`203.0.113.10`), canonical IPv4 CIDR (`10.20.0.0/16`).
@@ -407,18 +466,73 @@ older Pods without it require recreation. `pending`/HTTP 202 means intent saved;
 
 ## Delete a template
 
-Delete a template by name. TTY callers see a confirmation prompt; non-TTY
-callers must pass `--force`. The call is idempotent — a missing template comes
-back as `skipped` (exit 0).
+When template quota blocks the user's task, use this workflow to obtain a
+capacity decision and continue deployment:
+
+1. Read `sandbox quota`, `sandbox template usage` and the exact template's
+   `get` result. Inspect known Hosted Agent runtimes and Versions with
+   `agents dev hosted get`, `agents dev versions list` and publication state.
+   Prefer completed temporary builds or superseded test revisions as candidates.
+   Record the visibility limits alongside ownership and usage counts; verify
+   Agent and session references separately.
+2. Present a specific candidate by exact name, its owner, associated Agent and
+   Version evidence, observed usage, and the effect of deletion. Separate facts
+   from unknown references: a published old Version or recoverable session may
+   still need the template. State which serving or recovery paths are known
+   to be affected and which references remain unresolved.
+3. If existing authorization covers that exact resource and impact, apply it.
+   Otherwise **ask a focused question and wait for the answer**: "May I delete
+   template <name> to free one slot and continue this deployment? It belongs to
+   <Agent/revision>; the observed usage is <facts>, and deletion may affect
+   <known or unresolved references>." For a candidate associated with an Agent,
+   include whether the user is accepting loss of the affected historical
+   Version's startup or recovery path.
+   If no reasonable candidate can be identified, ask the user to select an
+   obsolete template or approve a quota request.
+4. After approval, recheck the chosen template and relevant serving/usage facts.
+   If material facts changed, explain the change before acting. Delete only the
+   approved name, verify the released slot, and resume the original deployment
+   with its source, profile and journal intact. Rejection or insufficient
+   reference visibility leaves that resource unchanged; explain the remaining
+   choice to the user. Apply deletion authorization to the exact reviewed
+   resource and impact.
+
+**Example:** an owned template belongs to a superseded test runtime. The
+current active Version uses another image; the caller sees zero sandbox
+references, while historical session references remain unresolved. Present
+that evidence and ask whether the user accepts removing that runtime's
+startup/recovery path. After approval and a fresh readback, delete the named
+template and resume deployment.
+
+**Counterexample:** bulk-deleting templates selected only by ownership and a
+zero sandbox count. That selection lacks Agent/Version/session reference
+evidence and an exact approved deletion scope.
+
+Delete the reviewed template by exact name. TTY callers see confirmation;
+automation needs both `--force` for the template prompt and `--yes` for the
+CLI destructive-action gate. The call is idempotent: a missing template comes
+back as `skipped` (exit 0). Deleting an instance uses `sandbox delete`; that
+alone does not release its template's quota slot.
 
 ```bash
-bohr sandbox template rm <name>            # interactive confirm on TTY
-bohr sandbox template rm <name> --force    # skip prompt (required for non-TTY)
-bohr sandbox template rm <name> -o json    # {"deleted": [...], "skipped": [...], "failed": []}
+bohr sandbox template get <name> -o json
+bohr sandbox template usage <name> -o json
+bohr sandbox template delete <name> --force --yes -o json
+bohr sandbox quota -o json
 ```
+
+Read back the exact name with `template get` (expected not-found) and confirm
+the quota changed. If this was a temporary build template, release it only
+after its build sandbox is deleted and the committed image is verified.
+Session deletion may leave a Hosted sandbox running: list/describe instances,
+verify the exact session/Agent metadata, and use `sandbox delete <sandbox-id>
+--yes` for the authorized test instance. Preserve unrelated templates and
+instances. Keep the capacity question open until the user decides; completion
+means resuming the requested task after approved cleanup, or clearly recording
+the user's decision to leave it blocked.
 
 For concrete `<image-path>` and `<sku>` discovery, see
 [`../platform-snapshot.md`](../platform-snapshot.md). Use `bohr image ls` to get
 image paths.
 
-Network-policy `pending/submitted` is submission progress, not proof of traffic enforcement. `template update --wait` waits for image publication only; network updates reject it and require generation/state inspection plus traffic verification.
+Network-policy `pending/submitted` records submission progress. Verify policy generation/state and traffic enforcement after submission. `template update --wait` waits for image publication only; network updates reject that flag.

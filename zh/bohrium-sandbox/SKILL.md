@@ -1,6 +1,6 @@
 ---
 name: bohrium-sandbox
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr sandbox 管理 Bohrium 云沙箱的生命周期、配额、命令执行、PTY、文件、费用、模板、镜像构建/快照、文渊数据挂载与软件安装。用于云沙箱操作、连接超时、配额或模板容量不足等问题。"
 ---
 
@@ -57,7 +57,7 @@ bohr sandbox files read <sandbox_id> /tmp/result.json --destination ./result.jso
 - `/share`、`/personal` 可能是网络文件系统，避免反复递归 `find`、`du`、`grep -R` 或内容搜索。反复按文件名查找时，对最窄范围建立私有、仅含路径的本地索引，写入/挂载变化或 10 分钟后刷新，修改前实时核对路径。见 [远程存储索引](references/sandbox/remote-storage-index.md)。
 - 逐沙箱费用通过 `bohr sandbox list --query all` 查看，`COST` 每行有自己的单位。`paymentType=1` 表示光子，`0` 或缺失表示 CNY；光子行优先 `photonCost`，再回退 `cost`；现金行使用 `cost`。`cost` 缺失且没有可用 `photonCost` 表示不可得，不能编造零；显式零才表示查询时已知为零。JSON 保留字段及缺失情况。这些是任务成本，不是 `notice.billing.balance`，结算可能滞后于生命周期变化。
 - 命令和新 PTY 默认以 `root` 运行；只有用户要求时才使用 `--user`，已存在 PTY 保持原用户。
-- 位置参数形式的 `exec` 保留 argv 边界；管道、展开和重定向通过 `-c/--command` 交给 shell，用 `--` 结束本地参数解析。未知结果恢复和保留脚本规则见 [exec 参考](references/sandbox/exec.md)。
+- 位置参数形式的 `exec` 保留 argv 边界；管道、展开和重定向通过 `-c/--command` 交给 shell。将 bohr 参数放在 sandbox ID 前，并在远端命令前放 `--`；命令后的 `-y`、`--user`、`-h` 会被 bohr 解析，无法传给远端，并产生 `EXEC_FLAG_AFTER_COMMAND` 警告。未知结果恢复和保留脚本规则见 [exec 参考](references/sandbox/exec.md)。
 - 每次非 Dockerfile 快照 `bohr image commit` 提交前，立即执行 `bohr sandbox storage inspect <sandbox_id> -o json`。命令组被禁用时按存储参考在沙箱内对真实写路径运行 `df -Pk`，这只能测容量，不能启用扩容。commit apply 可能短时间消耗 rootfs，不能等使用率达到 80% 再扩容。依据实时 `used_bytes` 和可证明的未压缩 commit 增量估算总容量，未知增量不能当作零。需要扩容时必须有 `capabilities.dynamic_adjustment.available=true`；false 或 unknown 需要其他存储方案，不自动重试。扩容只有 `"status": "ready"` 才可继续，inspect 的 complete 只是证据状态，PATCH 受理不等于 Ready。扩容不能缩盘。这是 Agent 工作流，不是 CLI 自动检查，也不适用于 `bohr image build --dockerfile`。公式和停止条件见 [镜像参考](references/images.md) 与 [存储参考](references/sandbox/storage.md)。
 
 <a id="prerequisites"></a>
@@ -72,6 +72,8 @@ bohr sandbox doctor -o json   # verify local auth and control-plane connectivity
 测试已有沙箱和已授权 HTTP(S) 目标的数据面时，可添加 `--sandbox <id> --target <url>`。此操作会连接实例，可能延长其生命周期。分层诊断和提交阶段语义见生命周期参考。
 
 判定字段是 `data.ready`，不能只看退出码：只要诊断流程完成，`sandbox doctor` 就退出 0，不论 ready 与否。创建前检查 `data.ready`，并通过 `data.checks[]` 识别失败项。
+
+失败检查携带 `code` 和 `retryable`，含义与命令错误的 `error.code`、`error.retryable` 相同。`retryable=false`（凭据被拒绝、没有权限）时停止；只有 `retryable=true`（网络或上游故障）才等待后再次探测。
 
 <a id="billable-commands-need---yes-when-you-are-not-a-human-at-a-terminal"></a>
 
@@ -95,6 +97,8 @@ bohr sandbox doctor -o json   # verify local auth and control-plane connectivity
 <a id="default-sandbox-templates"></a>
 
 ## 默认模板与资源快捷入口
+
+发现模板、处理缺失或未就绪模板、创建模板及清理配额时，先读 [模板参考](references/sandbox/templates.md)。用 `template list` 查看可访问模板，`template get <name>` 核对配置和归属，`template status <name>` 核对发布就绪，`template usage` 查看自有模板及其可见实例引用。自有列表为空不代表没有可访问模板；参考文件提供创建私有模板并等待 READY 的步骤。
 
 `bohr sandbox create` 没有模板参数，也没有 `--image`/`--gpu` 时，使用 `sdbxagent` 模板。镜像内带 Aliyun PyPI 源，国内 `pip install` 可直接使用。出站 HTTP 代理默认关闭，海外访问按 [网络参考](references/sandbox/network.md) 的 proxy on/off 步骤按需处理。
 
@@ -166,6 +170,9 @@ bohr sandbox create sdbxagent \
 | `machine list`（`machine ls`） | 列出机器 SKU |
 | `template create` | 创建模板，`--visibility 1` 公开、`2` 私有，默认私有 |
 | `template list`（`template ls`） | 列出模板 |
+| `template get <name>` | 查看模板配置和归属 |
+| `template status <name>` | 查看发布就绪；`--watch` 等待固定修订 |
+| `template usage [name]` | 查看自有模板和可见实例引用；零引用不代表可安全删除 |
 | `template update` | 更新模板镜像 |
 | `template delete`（`template rm`） | 删除模板 |
 | `template share` | 将私有模板授权给用户或项目主体 |
@@ -227,7 +234,7 @@ bohr guide list bohr-sandbox/references
 - [文件](references/sandbox/files.md)：文件和目录上传下载。
 - [远程存储索引](references/sandbox/remote-storage-index.md)：通过私有、会过期的路径索引避免反复远程扫描。
 - [存储](references/sandbox/storage.md)：rootfs 证据、运行时扩容和 image commit 前检查。
-- [模板](references/sandbox/templates.md)：模板查询、创建、更新、删除和接口边界。
+- [模板](references/sandbox/templates.md)：无模板时的选择、list/get/status/usage、创建、配额清理和配置边界。
 - [网络](references/sandbox/network.md)：按环境批准的代理配置临时开启和关闭出站 HTTP 代理。
 
 **容器镜像：**

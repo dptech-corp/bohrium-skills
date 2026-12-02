@@ -1,6 +1,6 @@
 ---
 name: bohrium-scholar-search
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr scholar search 和 bohr scholar info 检索学者并读取画像。用于姓名消歧、机构和研究方向筛选，以及科研成果和指标的身份核对。"
 ---
 

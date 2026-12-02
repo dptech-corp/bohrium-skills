@@ -1,6 +1,6 @@
 ---
 name: bohrium-database
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Query Bohrium scientific databases with `bohr database`: browse polymer
   records, search crystal structures, or inspect and query private tabular

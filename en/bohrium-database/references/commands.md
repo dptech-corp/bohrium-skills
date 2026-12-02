@@ -33,6 +33,11 @@ them. If none could be retrieved it fails with `UPSTREAM_ERROR` (subtype
 `structure_source_unavailable`, retryable) and `data.errors` lists what failed;
 its `hint.command` reruns the same search with a larger `--n-results` so other
 sources can fill in.
+When nothing matches the query closely, the service relaxes it (for example a
+framework name to its elements) and still succeeds: `data.fallback_level` is 1
+or more and `data.query_used` says what was searched instead. Treat those
+results as approximate, not as the queried structure; human output shows it on
+a `Query used:` line.
 
 ## Private tabular databases
 

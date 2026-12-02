@@ -1,6 +1,6 @@
 ---
 name: bohrium-tools
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Browse and search the Bohrium scientific Tools library with `bohr wiki tools`.
   Use for scientific software discovery, 工具搜索, domain/subdomain browsing,

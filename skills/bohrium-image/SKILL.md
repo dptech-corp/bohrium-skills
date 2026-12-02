@@ -1,6 +1,6 @@
 ---
 name: bohrium-image
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Discover, inspect, pull, push, build, commit, monitor, or delete Bohrium images with
   `bohr image`. Use for container images, 镜像管理, public/private image lookup,
@@ -28,7 +28,7 @@ bohr image build --mode local --dockerfile ./Dockerfile --context .   --name res
 ```
 
 2. Preserve the local-build result's `data.localImage`, `imageUrl`, `id` and `pushCommand`. With `uploaded=false`, the image is only built locally. Run the actual returned `pushCommand` in the same Docker daemon, Bohrium identity/profile and project; do not reconstruct a registry path.
-3. A successful push validates its final `data.id`, `imageUrl`, `status=1`, `digest` and `sizeBytes`. Use that final `imageUrl` with Job `--image_address` or Node `--image_path`; an image record ID or local tag is not the registry address.
+3. A successful push validates its final `data.id`, `imageUrl`, `status=1`, `digest` and `sizeBytes`. Use that final `imageUrl` with Job `--image-address` or Node `--image-path`; an image record ID or local tag is not the registry address.
 4. The local prepare record is not a remote build task: do not poll it with `status`/`build-log`. Remote build/commit uses the separate `0/1 → 2/3/4` lifecycle described below; its success status `2` must not be applied to a local push receipt.
 5. Complete with the published address and digest plus the selected consumer's requirements. If build/push is interrupted or prepare outcome is uncertain, reconcile the same name/record using the reference before reserving another one. A built local image alone is unfinished publication.
 
@@ -52,6 +52,10 @@ bohr image packages <image_id> -o json
 Search defaults to an AND intersection of installed software capabilities. Use repeatable `--capability`/`--framework` filters for explicit software requirements, or `--by-name` with a positional keyword for repository/tag name search; name mode cannot combine with those filters. Search pagination uses `--page` and `--page-size`.
 
 `packages` reads extracted software facts grouped in the returned `data.packages` map. Supply either a catalog image ID or `--image <full_registry_reference>`, never both. Scanner facts are evidence for selection, not proof that the workload has run successfully.
+`image search` looks up public images by the software extracted from them.
+Programs copied into an image by hand are not extracted, so a keyword search that
+matches nothing carries warning `IMAGE_SEARCH_NO_SOFTWARE_MATCH` with the same
+search by image name (`--by-name`); run it before concluding no image exists.
 
 Pull copies a Bohrium image into the local Docker daemon. Confirm Docker is
 installed/running and the address belongs to the Bohrium registry:
@@ -141,6 +145,13 @@ Delete is destructive:
 ```bash
 bohr image delete <image_id> --yes -o json
 ```
+
+A deleted image has no status value of its own: `image list` stops showing it,
+and `image get`, `image status` and `image build-log` fail with
+`RESOURCE_NOT_FOUND` (exit `3`), as for an ID that never existed. Because
+`image status` and `image build-log --follow` also exit `3` for a failed build,
+check `ok` and `error.code` (or the stderr line of `--follow`) before treating
+exit `3` as a build failure.
 
 The current CLI has no share/unshare or metadata-update command. Read
 [`references/commands.md`](references/commands.md) for the full command set,

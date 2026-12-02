@@ -1,6 +1,6 @@
 ---
 name: bohrium-node
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr node 创建、查询、连接、重启、停止或删除交互式开发节点。用于开发机、长期 CPU/GPU 资源、机器价格、镜像、磁盘、自动关机、SSH 和节点生命周期；非交互批量计算使用 Job。"
 ---
 
@@ -48,11 +48,11 @@ bohr node resources -o json
 
 ```bash
 bohr node create --name dev-node --project-id <project_id> \
-  --image_path <image> --machine_type <machine> --disk_size 40 \
-  --turnoff_after 24 --yes -o json
+  --image-path <image> --machine-type <machine> --disk-size 40 \
+  --turnoff-after 24 --yes -o json
 ```
 
-磁盘大小必填，只能是 **20、40、80、100 GB**。`--turnoff_after` 默认 `24` 小时，常用值为 `1`、`8`、`24`，`-1` 表示永不自动关机。无限期运行的资源需要尤其明确的费用意图。也可通过 JSON 配置文件输入，提交前先检查内容。
+磁盘大小必填，只能是 **20、40、80、100 GB**。`--turnoff-after` 默认 `24` 小时，常用值为 `1`、`8`、`24`，`-1` 表示永不自动关机。无限期运行的资源需要尤其明确的费用意图。也可通过 JSON 配置文件输入，提交前先检查内容。
 
 始终保留创建返回的 ID 作为本次请求的 Node ID。后续详情可能另有内部 machine/node ID，不能静默替换生命周期命令中的创建 ID。
 
@@ -70,7 +70,7 @@ connect 会在本地启动交互式 SSH 进程。凭据和连接细节不应进�
 
 ```bash
 bohr node stop <node_id> -o json
-bohr node restart <node_id> --turnoff_after 24 --yes -o json
+bohr node restart <node_id> --turnoff-after 24 --yes -o json
 bohr node delete <node_id> --yes -o json
 ```
 

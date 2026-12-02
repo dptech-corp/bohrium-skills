@@ -30,7 +30,7 @@ bohr paper --help
 
 `guide read` 的 JSON 正文在 `data.content`，`data.name`、`data.version` 和 `data.path` 标识来源；先检查 `ok=true`。业务调用按具体命令帮助和实时价目执行。
 
-`bohr guide` 读取本机内嵌指引；`bohr agents skills` 管理云端 Skill Hub；`bohr skills local install` 安装本地完整 Skill 包。
+`bohr guide` 读取本机内嵌指引；`bohr skills` 管理云端 Skill Hub；`bohr skills local install` 安装本地完整 Skill 包。
 
 ---
 
@@ -70,7 +70,7 @@ BOHRIUM_SKILLS_CLI_NO_POSTINSTALL_SYNC=1 npm install -g bohrium-skills-cli
 **覆盖 release 仓库地址**（测试本地打包产物时）：
 
 ```bash
-BOHRIUM_SKILLS_CLI_RELEASE_REPO=https://github.com/OWNER/REPO npm install -g ./bohrium-skills-cli-0.2.1.tgz
+BOHRIUM_SKILLS_CLI_RELEASE_REPO=https://github.com/OWNER/REPO npm install -g ./bohrium-skills-cli-0.2.2.tgz
 ```
 
 ### GitHub Release 二进制安装
@@ -80,7 +80,7 @@ BOHRIUM_SKILLS_CLI_RELEASE_REPO=https://github.com/OWNER/REPO npm install -g ./b
 ```bash
 # macOS Apple Silicon
 curl -L -o bohrium-skills-cli \
-  https://github.com/dptech-corp/bohrium-skills/releases/download/v0.2.1/bohrium-skills-cli_darwin_arm64
+  https://github.com/dptech-corp/bohrium-skills/releases/download/v0.2.2/bohrium-skills-cli_darwin_arm64
 
 chmod +x bohrium-skills-cli
 mkdir -p ~/.local/bin

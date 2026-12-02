@@ -1,6 +1,6 @@
 ---
 name: bohrium-dataset
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Create, list, inspect, version, download, resume, or delete Bohrium datasets
   with `bohr dataset`. Use for 数据集, dataset uploads, dataset IDs/version IDs,

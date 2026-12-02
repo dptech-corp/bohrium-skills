@@ -1,6 +1,6 @@
 ---
 name: bohrium-dataset
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr dataset 管理数据集，发现数据集和版本标识，创建并上传本地目录、断点续传、下载、删除及管理共享授权。"
 ---
 

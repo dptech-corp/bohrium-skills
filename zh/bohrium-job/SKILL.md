@@ -1,6 +1,6 @@
 ---
 name: bohrium-job
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr job 和 bohr job-group 提交、查询、停止、删除或下载计算任务。用于 BOHR_ID、机器镜像选择、科学批量计算、任务日志、排队取消、运行终止及任务组生命周期。"
 ---
 
@@ -31,18 +31,18 @@ description: "通过 bohr job 和 bohr job-group 提交、查询、停止、删�
 所选镜像需要提供 Python，`./input/run.py` 需要在任务工作目录生成 `result.csv`。填入已确定的资源后只提交一次：
 
 ```bash
-bohr job submit -i ./job.json --project-id <project_id> --job_name analysis \
-  --image_address <image> --machine_type <machine> \
-  --command "python run.py > run.log 2>&1" --input_directory ./input \
-  --result_path /personal/results --yes -o json
+bohr job submit -i ./job.json --project-id <project_id> --job-name analysis \
+  --image-address <image> --machine-type <machine> \
+  --command "python run.py > run.log 2>&1" --input-directory ./input \
+  --result-path /personal/results --yes -o json
 ```
 
-`--result_path` 是远端存储，下载的 `--out` 是本地目录。从实际成功响应中保存标识：
+`--result-path` 是远端存储，下载的 `--out` 是本地目录。从实际成功响应中保存标识：
 
 | 返回值 | 下一步消费者 |
 |---|---|
 | `data.bohrJobId` | `job describe --id`、`job log`、`job download` 及生命周期命令 |
-| `data.bohrJobGroupId` | 后续 `job submit --job_group_id` |
+| `data.bohrJobGroupId` | 后续 `job submit --job-group-id` |
 | `data.jobGroupId` | 提交后立即执行的 job-group 生命周期操作 |
 | `data.jobId` | 平台内部 ID，保留作证据，不能代替 Bohr ID |
 
@@ -69,12 +69,12 @@ bohr machine list --scene job --choose-type all -o json
 确认项目、机器、镜像、命令、节点数、运行时间限制、本地输入目录、远程结果路径和费用授权后，再提交：
 
 ```bash
-bohr job submit --project-id <project_id> --job_name <name> \
-  --image_address <image> --machine_type <machine> --command <command> \
-  --input_directory ./input --result_path /personal/results --yes -o json
+bohr job submit --project-id <project_id> --job-name <name> \
+  --image-address <image> --machine-type <machine> --command <command> \
+  --input-directory ./input --result-path /personal/results --yes -o json
 ```
 
-输入为空时省略 `--input_directory`。复杂设置可以放入配置文件，但显式参数与文件中的值不得冲突。
+输入为空时省略 `--input-directory`。复杂设置可以放入配置文件，但显式参数与文件中的值不得冲突。
 
 <a id="track-jobs-by-bohr-id"></a>
 
@@ -97,6 +97,8 @@ bohr job kill <bohr_id> --wait --confirm-timeout 2m --yes -o json
 
 `--no-wait` 对任何阶段都跳过确认。只受理取消或确认超时的结果均须报告为尚未确认，并保留原 Bohr ID。
 
+对已结束的任务执行 `terminate` 不会发送停止请求，会成功返回 `JOB_ALREADY_TERMINAL` 警告。查看 `phase` 确定结束原因；`completed` 任务的结果可以下载。
+
 `kill` 和 `delete` 属于破坏性操作，需要具体目标授权及 `--yes`。`terminate` 是非破坏性停止请求，仍需明确的用户意图。日志和结果会写入本地文件，下载前确认 `--out`。
 
 <a id="job-groups"></a>
@@ -105,7 +107,7 @@ bohr job kill <bohr_id> --wait --confirm-timeout 2m --yes -o json
 
 `bohr job submit` 可能同时返回 `jobGroupId` 和 `bohrJobGroupId`：
 
-- 后续提交的 `--job_group_id` 使用 `bohrJobGroupId`。
+- 后续提交的 `--job-group-id` 使用 `bohrJobGroupId`。
 - 提交后立即终止或删除任务组时，优先使用 `jobGroupId`；只有任务被索引后，`bohrJobGroupId` 才能被解析。
 
 使用规范的 `bohr job-group` 命令创建、列出、终止、删除任务组或下载结果。任务组终止和删除均属于破坏性操作。

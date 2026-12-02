@@ -1,6 +1,6 @@
 ---
 name: bohrium-image
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr image 发现、查看、拉取、推送、构建或删除容器镜像。用于本地 Docker 上下文、远程 Dockerfile 构建、沙箱快照、构建日志、镜像状态与生命周期。"
 ---
 
@@ -26,7 +26,7 @@ bohr image build --mode local --dockerfile ./Dockerfile --context .   --name res
 ```
 
 2. 保留本地构建结果的 `data.localImage`、`imageUrl`、`id` 和 `pushCommand`。`uploaded=false` 表示只完成本地构建。使用同一 Docker daemon、Bohrium 身份或 profile 及项目，执行实际返回的 `pushCommand`，不能自行拼接仓库路径。
-3. 成功推送会校验最终 `data.id`、`imageUrl`、`status=1`、`digest` 和 `sizeBytes`。将最终 `imageUrl` 交给 Job 的 `--image_address` 或 Node 的 `--image_path`；镜像记录 ID 和本地标签都不是仓库地址。
+3. 成功推送会校验最终 `data.id`、`imageUrl`、`status=1`、`digest` 和 `sizeBytes`。将最终 `imageUrl` 交给 Job 的 `--image-address` 或 Node 的 `--image-path`；镜像记录 ID 和本地标签都不是仓库地址。
 4. 本地 prepare 记录不是远端构建任务，不能用 `status` 或 `build-log` 轮询。远程构建或 commit 使用下方独立的 `0/1 → 2/3/4` 生命周期；其成功状态 `2` 不能套用于本地推送回执。
 5. 交付已发布地址、digest 及选定消费者需要的条件。构建或推送中断、prepare 结果未知时，先按参考核对同一名称和记录，再预留新记录。只有本地构建镜像还未完成发布。
 
@@ -47,6 +47,8 @@ bohr image packages <image_id> -o json
 搜索默认按已安装软件能力做 AND 交集。明确软件要求时用可重复的 `--capability` 或 `--framework`；按仓库名称或标签找镜像时，用位置关键词加 `--by-name`，该模式不能与两种能力过滤混用。搜索翻页参数为 `--page` 和 `--page-size`。
 
 `packages` 读取按类别分组的已提取软件事实，查看返回的 `data.packages` 映射。传入目录镜像 ID 或 `--image <full_registry_reference>` 之一，不能同时使用。扫描事实可用于选型，但不能证明目标工作负载已运行成功。
+
+`image search` 按镜像中提取的软件查找公开镜像。手动复制进镜像的程序不会被提取；关键词无匹配时，`IMAGE_SEARCH_NO_SOFTWARE_MATCH` 警告会提供同一关键词的镜像名称搜索（`--by-name`）。先尝试该路径，再判断是否没有可用镜像。
 
 pull 将 Bohrium 镜像复制到本地 Docker daemon。先确认 Docker 已安装并运行，且镜像地址属于 Bohrium registry：
 
@@ -107,6 +109,8 @@ delete 是破坏性操作：
 ```bash
 bohr image delete <image_id> --yes -o json
 ```
+
+已删除镜像没有独立状态值：`image list` 不再列出，`image get`、`image status` 和 `image build-log` 返回 `RESOURCE_NOT_FOUND`（退出码 3），与从未存在的 ID 相同。构建失败时 `image status` 和 `image build-log --follow` 也可能退出 3，因此需核对 `ok`、`error.code` 或 follow 的 stderr 原因，不能只凭退出码判断构建失败。
 
 当前 CLI 没有 share/unshare 或元数据更新命令。完整命令、参数、本地/远程影响、计费和生命周期完成条件见 [命令参考](references/commands.md)。
 

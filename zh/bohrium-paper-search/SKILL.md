@@ -1,6 +1,6 @@
 ---
 name: bohrium-paper-search
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr paper search 和 bohr paper patent 检索论文或专利。用于文献发现、参考文献整理、专利检索、日期/JCR/数据库筛选和技术调研；人物画像使用 Scholar，论断与推理溯源使用 LKM。"
 ---
 
@@ -22,7 +22,7 @@ description: "通过 bohr paper search 和 bohr paper patent 检索论文或专�
 2. 显式限制范围，先检索一次：
 
 ```bash
-bohr paper search "solid electrolyte interphase lithium metal"   --year-from 2020 --year-to 2026 --page 1 --size 10 --type 0 --yes -o json
+bohr paper search "How does the solid electrolyte interphase affect lithium metal batteries?" --word "solid electrolyte interphase" --word "lithium metal"   --year-from 2020 --year-to 2026 --page 1 --size 10 --type 0 --yes -o json
 ```
 
 3. 先查看实际记录，不假定固定结果数组。保留已有的标题、作者、年份、来源、DOI 或出版标识、摘要、记录类型和 URL。优先按 DOI 或标识去重；回退到标题和年份时标明不确定性。
@@ -32,7 +32,7 @@ bohr paper search "solid electrolyte interphase lithium metal"   --year-from 202
 
 先选择记录类型：
 
-- `bohr paper search <query>` 返回学术论文记录。
+- `bohr paper search <question> --word <keyword>` 返回学术论文记录。
 - `bohr paper patent <query>` 返回专利记录。
 
 两者都是固定单次价格的操作。付费前核对具体档位：
@@ -44,17 +44,20 @@ bohr billing pricing --resource patent -o json
 
 论文普通版（`--type 0`）每次 **0.05 CNY**，加强版（`--type 1`）每次 **0.10 CNY**。专利普通版、加强版、专业版分别为 **0.10 CNY**、**0.30 CNY**、**0.50 CNY**，对应 `--type 0/1/2`。非交互调用只有在费用已获授权后才能添加 `--yes`。
 
-使用明确的专业检索词，从满足任务所需的最低合适档位开始：
+论文检索的位置参数使用完整自然语言问题，再从问题中提取技术关键词或短语，以必填的 `--word` 分别传入。完整问题进入请求的 `question`，重复的 `--word` 形成保留顺序的 `words` 数组。带引号的短语是一个关键词，其中的逗号也不拆分。
+
+从明确的问题、关键词和满足任务所需的最低合适档位开始：
 
 ```bash
-bohr paper search "solid electrolyte interphase lithium metal" \
+bohr paper search "How does the solid electrolyte interphase affect lithium metal batteries?" \
+  --word "solid electrolyte interphase" --word "lithium metal" \
   --year-from 2020 --year-to 2026 --jcr "Q1,Q2" --type 0 --yes -o json
 
 bohr paper patent "solid-state battery dendrite suppression" \
   --type 0 --yes -o json
 ```
 
-已发布的 bohr 2.9.19 虽然接受 `--page`，但论文和专利请求都不下发页码。递增页码只是使用相同查询参数再次检索，不是读取下一页，每次调用仍可能收费。保持 `--page 1`，用 `--size` 限定所需证据量；只能在已授权预算内调整检索词或筛选条件，并明确报告该版本不支持翻页，不能声称扩大了页码覆盖。
+已发布的 bohr 2.9.68 虽然接受 `--page`，但论文和专利请求都不下发页码。递增页码只是使用相同查询参数再次检索，不是读取下一页，每次调用仍可能收费。保持 `--page 1`，用 `--size` 限定所需证据量；只能在已授权预算内调整问题、关键词或筛选条件，并明确报告该版本不支持翻页，不能声称扩大了页码覆盖。
 
 题名、作者、DOI/出版标识、日期、期刊、摘要和专利字段均以返回记录为准。论文检索可能混合多种出版类型，需检查每条记录的类型和元数据，不能把每个结果都当作期刊论文。检索排序不等于证据质量。
 

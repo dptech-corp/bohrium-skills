@@ -4,7 +4,7 @@
 
 [English](README_EN.md)
 
-本仓库提供 17 组完整的 CLI 原生 Skill 包：主文档包含任务流程、命令示例、计费与恢复规则，配套 `references/` 和已有的 `agents/openai.yaml` 一并分发。来源锁定为正式发布的 `bohr 2.9.19`，见 [来源锁文件](cli-skills.lock.json)。
+本仓库提供 17 组完整的 CLI 原生 Skill 包：主文档包含任务流程、命令示例、计费与恢复规则，配套 `references/` 和已有的 `agents/openai.yaml` 一并分发。来源锁定为正式发布的 `bohr 2.9.68`，见 [来源锁文件](cli-skills.lock.json)。
 
 ## 1. 安装并登录 Bohrium CLI
 
@@ -15,7 +15,7 @@ bohr auth login
 bohr doctor
 ```
 
-支持 macOS、Linux 和 Windows 的 x64 / arm64。安装 Skill 与安装 `bohr` 是两个步骤；Skill 本身不包含 CLI。本次核验版本为 **2.9.19**，推荐使用最新正式版。
+支持 macOS、Linux 和 Windows 的 x64 / arm64。安装 Skill 与安装 `bohr` 是两个步骤；Skill 本身不包含 CLI。本次核验版本为 **2.9.68**，推荐使用最新正式版。
 
 登录由 CLI 引导用户完成浏览器授权。服务端或无交互环境先运行 `bohr auth login --help` 查看当前登录方式；按环境既有方式向 CLI 提供凭据，不把密钥写进 Skill、仓库或对话。
 

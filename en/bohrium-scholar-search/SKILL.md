@@ -1,6 +1,6 @@
 ---
 name: bohrium-scholar-search
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Search Bohrium scholars and retrieve a known scholar profile with the
   `bohr scholar` CLI. Use for 学者搜索, researcher lookup, affiliation or

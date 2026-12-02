@@ -1,6 +1,6 @@
 ---
 name: bohrium-job
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Submit, list, inspect, stop, delete, download, or group Bohrium compute jobs
   with `bohr job` and `bohr job-group`. Use for BOHR_ID, machine/image selection,
@@ -33,18 +33,18 @@ description: >-
 The selected image must provide Python; `./input/run.py` must write `result.csv` in the job working directory. Submit once after filling the resolved resource values:
 
 ```bash
-bohr job submit -i ./job.json --project-id <project_id> --job_name analysis \
-  --image_address <image> --machine_type <machine> \
-  --command "python run.py > run.log 2>&1" --input_directory ./input \
-  --result_path /personal/results --yes -o json
+bohr job submit -i ./job.json --project-id <project_id> --job-name analysis \
+  --image-address <image> --machine-type <machine> \
+  --command "python run.py > run.log 2>&1" --input-directory ./input \
+  --result-path /personal/results --yes -o json
 ```
 
-`--result_path` is remote storage; download's `--out` is local. Capture identifiers from the actual successful response:
+`--result-path` is remote storage; download's `--out` is local. Capture identifiers from the actual successful response:
 
 | Returned value | Next consumer |
 |---|---|
 | `data.bohrJobId` | `job describe --id`, `job log`, `job download`, lifecycle commands |
-| `data.bohrJobGroupId` | Later `job submit --job_group_id` |
+| `data.bohrJobGroupId` | Later `job submit --job-group-id` |
 | `data.jobGroupId` | Immediate job-group lifecycle operations |
 | `data.jobId` | Internal platform ID; retain as evidence rather than substituting it for Bohr ID |
 
@@ -71,12 +71,12 @@ Confirm the project, machine, image, command, node count, runtime limits, local
 input directory, remote result path, and spending authorization. Then submit:
 
 ```bash
-bohr job submit --project-id <project_id> --job_name <name> \
-  --image_address <image> --machine_type <machine> --command <command> \
-  --input_directory ./input --result_path /personal/results --yes -o json
+bohr job submit --project-id <project_id> --job-name <name> \
+  --image-address <image> --machine-type <machine> --command <command> \
+  --input-directory ./input --result-path /personal/results --yes -o json
 ```
 
-Omit `--input_directory` for empty input. A config file can supply complex
+Omit `--input-directory` for empty input. A config file can supply complex
 settings, but explicit flags and file values must not conflict.
 
 ## Track jobs by Bohr ID
@@ -100,6 +100,9 @@ bohr job kill <bohr_id> --wait --confirm-timeout 2m --yes -o json
 ```
 
 `--no-wait` skips confirmation for any phase. An accepted cancellation or a confirmation timeout must be reported as unconfirmed, with the original Bohr ID retained.
+`terminate` on a job that has already ended sends nothing and succeeds with a
+`JOB_ALREADY_TERMINAL` warning; read `phase` for how it ended (a `completed`
+job's results are ready to download).
 
 `kill` and `delete` are destructive and require exact-target authorization and
 `--yes`. `terminate` is a non-destructive stop request but still requires clear
@@ -109,7 +112,7 @@ user intent. Logs and results write local files; confirm `--out` before download
 
 `bohr job submit` can return both `jobGroupId` and `bohrJobGroupId`:
 
-- `--job_group_id` on a later submit consumes `bohrJobGroupId`.
+- `--job-group-id` on a later submit consumes `bohrJobGroupId`.
 - Group terminate/delete should prefer `jobGroupId` immediately after submit;
   `bohrJobGroupId` becomes resolvable only after jobs are indexed.
 

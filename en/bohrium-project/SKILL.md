@@ -1,10 +1,10 @@
 ---
 name: bohrium-project
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Create, list, inspect, or delete Bohrium projects and list their members with
-  `bohr project`. Use for 项目管理, project IDs, project ownership, creation-time
-  monthly/total cost limits, member visibility, and project deletion. Use File
+  `bohr project`. Use for 项目管理, project IDs, project ownership, project
+  budgets and spend, member visibility, and project deletion. Use File
   commands for share/ data and resource commands for project-owned compute.
 ---
 
@@ -48,17 +48,31 @@ bohr project get <project_id> -o json
 bohr project members <project_id> -o json
 ```
 
-Project commands are currently free. Create is a write and accepts cost limits
-at creation time:
+Project commands are currently free. Create is a write:
 
 ```bash
-bohr project create --name research-project \
-  --total_cost_limit 1000 --month_cost_limit 200 -o json
+bohr project create --name research-project -o json
 ```
 
-Treat `0` according to the platform response rather than assuming it means a
-particular unlimited or disabled policy. Preserve the returned project ID; a
-project name, member user ID, and project ID are not interchangeable.
+`--total-cost-limit` and `--month-cost-limit` take yuan and are only recorded
+on the project. They do not turn the project budget on, and the platform does
+not block anything by them: a project created with them still has `setBudget`
+false. An enforced budget is set on the web project page; the CLI cannot set
+one. Do not tell the user a budget is in force because these flags were passed.
+Preserve the returned project ID; a project name, member user ID, and project
+ID are not interchangeable.
+
+To read an existing project's budget, check the switch before the amount:
+`setBudget` before `budget`, and `setMemberBudget` before `memberBudget`. A
+stored amount with its switch off is not in force. Amounts are in fen (1/100
+yuan). `totalCost` and `userCost` are the spend so far in fen, never reset
+monthly and not reduced by refunds. With the switch on, the platform compares
+`totalCost` with `budget` and `userCost` with `memberBudget`, so
+`budget - totalCost` is what the project budget has left. `projectRole`,
+`memberBudget`, `setMemberBudget`, `userCostLimit` and `userCost` describe the
+caller, not every member. `project get` returns only the fields its
+documentation lists. `costLimit` is not among them: its unit depends on how it
+was written, so do not compute with it.
 
 Delete is destructive and can affect access to project-owned resources. Inspect
 the project and members, identify dependent share paths or compute resources,
@@ -68,7 +82,7 @@ then obtain exact-target authorization:
 bohr project delete <project_id> --yes -o json
 ```
 
-The current CLI cannot rename a project, change limits after creation, or add,
+The current CLI cannot rename a project, set or change a budget, or add,
 remove, promote, demote, or recover members. Do not translate those upstream
 service operations into invented flags.
 

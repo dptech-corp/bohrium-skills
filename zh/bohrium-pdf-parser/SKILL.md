@@ -1,6 +1,6 @@
 ---
 name: bohrium-pdf-parser
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr pdf parse 和 bohr pdf result 解析 PDF 的文本、表格、公式、图表、图片、分子或页面布局。用于 Uni-Parser、PDF 解析和结构化内容；科研问题、结论或推理抽取使用 bohr lkm extract。"
 ---
 

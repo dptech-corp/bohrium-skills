@@ -1,10 +1,10 @@
 ---
 name: bohrium-web-search
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
-  Search the open web with `bohr search` for documentation, tutorials, news,
+  Search the open web with `bohr search web` for documentation, tutorials, news,
   websites, and general research information. Use for Bohrium web search or
-  网页搜索. Use `bohr paper search`, `bohr scholar search`, or `bohr kb search`
+  网页搜索. Use `bohr search academic` for combined Wenyon search, or `bohr paper search`, `bohr scholar search`, or `bohr kb search`
   when the requested records belong to those structured Bohrium collections.
 ---
 
@@ -24,7 +24,7 @@ description: >-
 2. Run a small discovery query:
 
 ```bash
-bohr search "official VASP documentation PAW method" --limit 5 -o json
+bohr search web "official VASP documentation PAW method" --limit 5 -o json
 ```
 
 3. Inspect the actual returned container/URL fields (for example `data.organic_results[].link` or `data.results[].url`); carry each selected title, URL and snippet together. Open the selected official page using an available page reader/browser. This Skill's command searches; it does not fetch full pages.
@@ -34,15 +34,17 @@ bohr search "official VASP documentation PAW method" --limit 5 -o json
 Use the free, read-only web-search command for general public web information:
 
 ```bash
-bohr search "official VASP documentation PAW method" --limit 5 -o json
-bohr search "official VASP documentation PAW method" --limit 5 -o json -q '.data.organic_results'
+bohr search web "official VASP documentation PAW method" --limit 5 -o json
+bohr search web "official VASP documentation PAW method" --limit 5 -o json -q '.data.organic_results'
 ```
 
 The query is one positional string. `--limit` accepts `1-10` and defaults to
 `5`. Prefer a narrow query containing the subject and desired source type.
 
-Route structured academic or private content elsewhere:
+Choose the structured collection that matches the query.
 
+- `bohr search academic` for Wenyon searches across papers, patents, and scholars.
+  The gateway bills ¥0.10 per distinct `--types` value per request. One, two, or three types cost ¥0.10, ¥0.20, or ¥0.30, respectively. The same rate applies to each page.
 - `bohr paper search` for paper records and bibliographic filters.
 - `bohr scholar search` for researchers and profiles.
 - `bohr kb search <kb_id> <query>` for content already stored in one of the

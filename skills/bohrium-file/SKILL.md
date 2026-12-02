@@ -1,6 +1,6 @@
 ---
 name: bohrium-file
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Manage files and directories on Bohrium personal or project-share disks with
   `bohr file`: list, stat, download, upload, mkdir, copy, move, or delete. Use

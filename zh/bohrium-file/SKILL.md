@@ -1,6 +1,6 @@
 ---
 name: bohrium-file
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr file 浏览和管理 personal/share 文件盘，上传下载、复制移动、创建目录、查看状态或删除文件，处理分片续传及项目路径。"
 ---
 

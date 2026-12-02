@@ -37,8 +37,19 @@ key. Concurrent/repeated requests do not dispatch another runtime. A completed
 key returns a conflict receipt with the existing `sandbox_id`; inspect that
 sandbox instead of creating again. Only `REJECTED` with `retryable=true` and
 `action=retry_same_request` permits another POST with the original key and body.
+For that case the create's `hint.command` is the retry itself: the original
+command with `--request-id` set to the original key. Run it after a pause; the
+receipt query keeps returning the same `REJECTED` snapshot and shows no
+progress. For `image_preparation_in_progress` the message also carries the
+CLI's own wait estimate, unless the server sent `hint.retry_after_ms`.
 `PREPARING`, `CREATING` and `UNKNOWN` require reconciliation. Receipt state records
 the creation attempt, not the sandbox's current lifecycle state.
+
+Polling has an end. When the receipt carries warning `SANDBOX_CREATE_OUTCOME_STALE`
+(still unresolved 30 minutes after `created_at`, no `sandbox_id`), stop polling:
+run the `bohr sandbox list -o json` command the warning names. Only if the sandbox
+is absent, create again with a new request ID; the original one only returns
+this receipt.
 
 Create, list, describe, delete, and check quota on on-demand sandboxes; plus best practices.
 
@@ -153,11 +164,24 @@ No changes to image build/commit billing are implied by this flag.
 
 ## Failure diagnosis
 
-After any create/access timeout or error, query recent failures before retrying:
+After a create/access timeout or error, query recent failures before retrying:
 
 ```bash
 bohr sandbox list --query failed -o json
 ```
+
+Three answers about an existing sandbox ID are terminal, not faults to retry:
+`RESOURCE_NOT_FOUND` (exit 3) means it was deleted or expired, or the ID is
+wrong; `subtype=sandbox_failed` (409, `current_state=failed`) means it failed
+for good; and `subtype=sandbox_aborted` (409, `current_state=aborted`, IDs like
+`aborted-…`) means its create was aborted and it never started. All three are
+`retryable:false` and every later call with that ID gets the same answer: stop
+polling it, and create a new sandbox if you still need one. The 404 and failed
+hints list all your sandboxes, to check the ID or to read `failed_reason` on the
+failed sandbox's row: `--query failed` shows recent failures only, while the
+default list has no time window and still shows a sandbox that failed. Only
+`subtype=sandbox_destroying` is worth polling, until it turns into
+`RESOURCE_NOT_FOUND`.
 
 For `sandbox_create_outcome_uncertain`, a sandbox may exist and be billable.
 Retain the original request ID and any returned sandbox ID; inspect known IDs
@@ -307,13 +331,22 @@ durably cascade cleanup through all recorded descendant generations.
 **Storage mounts.** Pass `--mount-user-storage` to ask the platform to mount the
 caller's personal disk and the share disks the caller has access to into the
 sandbox (metadata flag `bohr.launching.io/mount-user-storage=true`). Default is
-off — sandboxes start with no user storage mounted.
+off — sandboxes start with no personal or share disk mounted.
 
 **Share disk sub-path.** Pass `--share-subpath <rel>` to mount only a
 sub-directory inside the project share disk instead of its root. It only affects
 the project **share** disk and only takes effect with `--mount-user-storage`
 (+ a `--project-id` that grants a share disk). `<rel>` is confined server-side:
 a leading `/` or any `..` segment is clamped back inside the share.
+
+**Legacy `/data`.** Sandboxes of some older accounts still have a
+platform-injected NAS volume at `/data`; the CLI never asks for it. The platform
+is retiring it: new users from 2026-11-19 do not get it, and from 2026-12-03 it
+is no longer mounted for anyone. Kingsoft GPU (4090) sandboxes have their own
+local `/data` disk, which is deleted with the sandbox. Keep data that must
+outlive a sandbox on user storage (`--mount-user-storage`). When a task names
+explicit `/data` paths, use them as given; if `/data` is missing, report that
+instead of substituting another path.
 
 **Environment variables.** Pass `--env KEY=VALUE` (repeatable) to inject
 environment variables at creation time. Splitting is on the first `=` only, so
@@ -444,8 +477,8 @@ when you actually need to hand it to another tool).
 **`bohr sandbox list` — relation tree, age column and stale-sandbox warning.**
 The default human view for active/running sandboxes groups descendants under
 their parent. The historical `--query all` and diagnostic `--query failed`
-views remain paginated flat lists; use the default active selection when a
-complete live ownership tree is required. Use `--flat` for the legacy flat
+views are paginated flat lists. The default active tree covers the current
+page. Use `--query active --all-pages` for a tree across pages. Use `--flat` for the legacy flat
 active/running human table. `--quiet` and
 structured formats (`-o json|table|yaml|ndjson|csv`) always remain flat for
 script compatibility and preserve `parent_sandbox_id` / `relation_status`.
@@ -458,10 +491,10 @@ suppressed under `--quiet` and on machine-readable output (`-o json`).
 Structured output adds a `status_name` label and an `age_seconds` integer per
 entry so consumers can apply their own highlight policy.
 
-The default `--query active` preserves the legacy active-sandbox list.
-`--query all|running|failed` uses the paginated status query. In particular,
 `--query failed -o json` preserves the backend diagnostic fields for agents;
-the human view shows the failure reason directly.
+the human view shows the failure reason directly. It lists recent failures
+only: a sandbox that failed earlier still appears, `failed_reason` included, in
+the default list.
 
 **Sandbox cost in list output.** Human output shows `COST` with a unit per row;
 `-` means the cost is unavailable. Read `paymentType` alongside the amount:

@@ -1,6 +1,6 @@
 ---
 name: bohrium-mentor
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Ask Bohrium's AI science mentor with `bohr agents mentor` for scientific
   explanations, research-progress summaries, and method comparisons. Use for

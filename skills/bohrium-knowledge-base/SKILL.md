@@ -1,6 +1,6 @@
 ---
 name: bohrium-knowledge-base
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Create, list, search, upload to, or delete Bohrium knowledge bases and manage
   their documents with `bohr kb`. Use for 知识库, KB content search, document

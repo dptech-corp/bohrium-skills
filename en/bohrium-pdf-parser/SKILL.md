@@ -1,6 +1,6 @@
 ---
 name: bohrium-pdf-parser
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Parse a PDF with the `bohr pdf parse` and `bohr pdf result` CLI workflow to
   extract text, tables, equations, charts, figures, molecules, or page layout.

@@ -1,6 +1,6 @@
 ---
 name: bohrium-node
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Create, list, inspect, connect to, restart, stop, or delete Bohrium interactive
   development nodes with `bohr node`. Use for 开发机, long-lived CPU/GPU nodes,
@@ -52,12 +52,12 @@ machine, image, disk, auto-shutdown, and spending before adding `--yes`:
 
 ```bash
 bohr node create --name dev-node --project-id <project_id> \
-  --image_path <image> --machine_type <machine> --disk_size 40 \
-  --turnoff_after 24 --yes -o json
+  --image-path <image> --machine-type <machine> --disk-size 40 \
+  --turnoff-after 24 --yes -o json
 ```
 
 Disk size is required and must be one of **20, 40, 80, 100** GB.
-`--turnoff_after` defaults to `24` hours; common values are `1`, `8`, `24`, and
+`--turnoff-after` defaults to `24` hours; common values are `1`, `8`, `24`, and
 `-1` for never. Never-ending resources require especially explicit cost intent.
 A JSON config file is an alternative input; inspect it before submission.
 
@@ -80,7 +80,7 @@ Lifecycle commands:
 
 ```bash
 bohr node stop <node_id> -o json
-bohr node restart <node_id> --turnoff_after 24 --yes -o json
+bohr node restart <node_id> --turnoff-after 24 --yes -o json
 bohr node delete <node_id> --yes -o json
 ```
 

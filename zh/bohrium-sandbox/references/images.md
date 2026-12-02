@@ -152,11 +152,20 @@ bohr image get <id> -o json
 bohr image dockerfile <id>                  # decoded source, exact bytes
 bohr image dockerfile <id> -o json          # envelope with raw base64 dockerFile
 
-# fetch the kaniko log of a dockerfile build (commit records have no per-line log)
+# fetch the BuildKit log of a dockerfile build (commit records have no per-line log)
 bohr image build-log <id>            # raw text snapshot to stdout, pipe-friendly
-bohr image build-log <id> --follow   # stream chunks as kaniko writes them,
+bohr image build-log <id> --follow   # stream chunks as the build writes them,
                                      # auto-EOFs when the build reaches a
-                                     # terminal status (success/failed)
+                                     # terminal status, then exits like
+                                     # image status: 0 ok, 3 failed,
+                                     # 4 canceled, 1 = status not final yet
+                                     # (result unknown); reason on stderr;
+                                     # someone else's build: image status
+                                     # is not found, so it reads image get
+                                     # (available 0, failed 3);
+                                     # waits (noted on stderr) while the
+                                     # build is queued and has no log yet;
+                                     # no total time limit, bring your own
 bohr image build-log <id> --ansi never  # strip color codes (auto|never|always)
 
 # browse catalog images
@@ -191,7 +200,7 @@ That is the original diagnostic; decide the next action from it.
 After `--wait`, read `data.errorDetail` / `data.errorMsg`.
 
 Use `--follow` only with **dockerfile** builds; commit records only expose a few
-coarse phase messages, not per-line kaniko stdout. Inspect commit failures via
+coarse phase messages, not per-line build output. Inspect commit failures via
 `--wait -o json` (`errorMsg` / `errorDetail`) instead.
 
 Both `commit` and `build` require a project id. Pass `--project-id <id>`, or set

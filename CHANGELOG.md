@@ -2,6 +2,13 @@
 
 ## 未发布
 
+## 0.2.2 - 2026-12-02
+
+- 17 个完整 Skill 的来源与核验基线升级到正式 `bohr 2.9.68`，同步中文、英文及 DSH 分发；Job、Node、Image、Project 使用当前连字符参数。
+- 同步论文检索显式关键词、网页搜索新入口及当前命令参考；保留已验证的分页限制、计费授权、Wenyon 实例挂载与失败恢复规则。
+- 修正 README 核验版本及云端 `bohr skills` 入口，DSH CLI 适配包固定到 2.9.68。
+- 校验三份完整内容及当前正式版全部示例，新增实际 Node、Job、Project 文档的离线请求预览回归，避免仅按旧版 CLI 验证。
+
 ## 0.2.1 - 2026-12-02
 
 - 本地 Skill 安装说明统一改用 `bohr skills local install`，适配 Bohrium CLI `2.9.68` 移除旧 `bohr skill install` 入口；参数和输出不变。同步更新中英文 README、安装指南和 DSH 指南。

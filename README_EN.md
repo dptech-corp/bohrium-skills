@@ -4,7 +4,7 @@ Agent Skills for the Bohrium scientific computing platform, powered by the [Bohr
 
 [中文](README.md)
 
-This repository provides 17 complete CLI-native Skill packages in Chinese and English. Main documents contain task workflows, command examples, billing, and recovery rules; local `references/` and source-provided `agents/openai.yaml` files ship with each package. The source is the published `bohr 2.9.19` artifact, recorded in [cli-skills.lock.json](cli-skills.lock.json).
+This repository provides 17 complete CLI-native Skill packages in Chinese and English. Main documents contain task workflows, command examples, billing, and recovery rules; local `references/` and source-provided `agents/openai.yaml` files ship with each package. The source is the published `bohr 2.9.68` artifact, recorded in [cli-skills.lock.json](cli-skills.lock.json).
 
 ## 1. Install and sign in to the Bohrium CLI
 
@@ -15,7 +15,7 @@ bohr auth login
 bohr doctor
 ```
 
-Supports macOS, Linux, and Windows on x64 / arm64. Installing a Skill and installing `bohr` are separate steps; the Skill does not bundle the CLI. The verified baseline is **2.9.19**; use the latest stable release.
+Supports macOS, Linux, and Windows on x64 / arm64. Installing a Skill and installing `bohr` are separate steps; the Skill does not bundle the CLI. The verified baseline is **2.9.68**; use the latest stable release.
 
 The CLI guides the user through browser authorization. On servers or in non-interactive environments, check `bohr auth login --help` for supported sign-in methods. Provide credentials through the environment's established CLI configuration; keep secrets out of Skills, the repository, and conversations.
 

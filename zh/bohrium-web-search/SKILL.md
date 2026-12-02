@@ -1,7 +1,7 @@
 ---
 name: bohrium-web-search
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
-description: "通过 bohr search 免费检索公开网页；用于一般互联网资料查找、来源发现、结果数量控制及 organic_results 提取。学术记录和私有知识库使用对应领域命令。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
+description: "通过 bohr search web 免费检索公开网页；用于一般互联网资料查找、来源发现、结果数量控制及 organic_results 提取。综合学术检索使用 bohr search academic；论文、学者或私有知识库也可使用对应领域命令。"
 ---
 
 <a id="bohrium-web-search"></a>
@@ -22,7 +22,7 @@ description: "通过 bohr search 免费检索公开网页；用于一般互联�
 2. 先做小范围发现：
 
 ```bash
-bohr search "official VASP documentation PAW method" --limit 5 -o json
+bohr search web "official VASP documentation PAW method" --limit 5 -o json
 ```
 
 3. 查看实际返回的容器和 URL 字段，例如 `data.organic_results[].link` 或 `data.results[].url`，将选中条目的标题、URL 和摘要一起保留。用可用的网页读取工具或浏览器打开官方页面。本 Skill 的命令负责搜索，不会抓取全文。
@@ -32,14 +32,15 @@ bohr search "official VASP documentation PAW method" --limit 5 -o json
 使用免费、只读的网页搜索命令获取一般公开网页信息：
 
 ```bash
-bohr search "official VASP documentation PAW method" --limit 5 -o json
-bohr search "official VASP documentation PAW method" --limit 5 -o json -q '.data.organic_results'
+bohr search web "official VASP documentation PAW method" --limit 5 -o json
+bohr search web "official VASP documentation PAW method" --limit 5 -o json -q '.data.organic_results'
 ```
 
 query 是单个位置参数字符串。`--limit` 范围 `1-10`，默认 `5`。优先使用包含主题和目标来源类型的明确检索词。
 
 结构化学术内容和私有内容使用对应命令：
 
+- `bohr search academic`：跨论文、专利和学者进行 Wenyon 检索。每个请求按去重后的 `--types` 类型数计费，每种 0.10 元；一、二、三种分别为 0.10、0.20、0.30 元，每一页都按相同规则计费。
 - `bohr paper search`：论文记录及文献字段过滤。
 - `bohr scholar search`：研究人员和画像。
 - `bohr kb search <kb_id> <query>`：用户 Bohrium 知识库中已有的内容。

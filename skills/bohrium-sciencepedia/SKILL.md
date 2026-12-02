@@ -1,6 +1,6 @@
 ---
 name: bohrium-sciencepedia
-compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.19. Account operations require Bohrium authentication and network access."
+compatibility: "Requires bohr CLI (npm @dptech-corp/bohr-cli); verified with 2.9.68. Account operations require Bohrium authentication and network access."
 description: >-
   Search and explain scientific terms, read Bohrium SciencePedia articles and
   keywords, browse disciplines and course outlines, and explore concept graphs

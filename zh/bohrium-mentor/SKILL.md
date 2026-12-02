@@ -1,6 +1,6 @@
 ---
 name: bohrium-mentor
-compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.19 核验。账户操作需要 Bohrium 身份和网络访问。"
+compatibility: "需要 bohr CLI（npm 包 @dptech-corp/bohr-cli）；本 Skill 按 2.9.68 核验。账户操作需要 Bohrium 身份和网络访问。"
 description: "通过 bohr agents mentor 向 Bohrium 科学小导师提问，获取文献支持的科学解释、研究进展或方法比较。独立论文记录使用 bohr paper，人物画像使用 scholar，论断证据链使用 LKM。"
 ---
 

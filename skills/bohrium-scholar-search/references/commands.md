@@ -27,6 +27,8 @@ bohr scholar info <scholar_id>
 The profile response may include identity, affiliations, research interests,
 publication summaries, citations, h-index, education, and work experience.
 Report only fields actually returned; missing fields are unknown, not zero.
+An unknown scholar ID fails with `RESOURCE_NOT_FOUND` (exit code 3): search again
+for a valid scholar ID instead of retrying the same one.
 
 Both commands are free, authenticated, read-only operations. Prefer `-o json`
 for field-preserving output and keep request IDs when results appear inconsistent.

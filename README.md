@@ -21,7 +21,7 @@ bohr doctor
 
 ## 2. 安装 Skill
 
-`bohr skill install` 已包含在 Bohrium CLI 中，无需另装 Skill 安装器。选择下面一种方式：
+`bohr skills local install` 已包含在 Bohrium CLI 中，无需另装 Skill 安装器。选择下面一种方式：
 
 ### Gemini CLI 扩展
 
@@ -66,7 +66,7 @@ DSH 用户可以安装一个包含全部 17 个业务 Skill 和 `bohrium-setup` 
 ```bash
 git clone https://github.com/dptech-corp/bohrium-skills.git
 cd bohrium-skills
-bohr skill install ./zh/bohrium-paper-search --target codex --scope user
+bohr skills local install ./zh/bohrium-paper-search --target codex --scope user
 ```
 
 `--target` 可选 `codex`、`claude` 或 `dsh`；英文版将 `zh/` 改为 `en/`。同一个 Skill 选择一种语言，安装后按回执提示重新加载 Agent。`bohr` 内置的指引可直接通过 `bohr guide` 读取；让外部 Agent 发现本仓库的 Skills，仍需完成上面的安装。

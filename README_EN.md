@@ -21,7 +21,7 @@ The CLI guides the user through browser authorization. On servers or in non-inte
 
 ## 2. Install a Skill
 
-`bohr skill install` is included in the Bohrium CLI. No separate Skill installer is needed. Choose one method:
+`bohr skills local install` is included in the Bohrium CLI. No separate Skill installer is needed. Choose one method:
 
 ### Gemini CLI extension
 
@@ -66,7 +66,7 @@ Clone this repository and install the Skill you need, such as English paper sear
 ```bash
 git clone https://github.com/dptech-corp/bohrium-skills.git
 cd bohrium-skills
-bohr skill install ./en/bohrium-paper-search --target codex --scope user
+bohr skills local install ./en/bohrium-paper-search --target codex --scope user
 ```
 
 Supported `--target` values are `codex`, `claude`, and `dsh`; replace `en/` with `zh/` for Chinese. Choose one language per Skill and follow the receipt's instructions to reload your agent. Embedded CLI guidance is available directly through `bohr guide`; external agents still need the installation above to discover these Skills.
